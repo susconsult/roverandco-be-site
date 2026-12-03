@@ -517,7 +517,7 @@ html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100
   .ib-kop{gap:14px;align-items:flex-start}.ib-blad{width:74px}.ib-blad span{font-size:34px}.ib-blad b,.ib-blad small{font-size:11px}
   .ib{margin-top:-24px}.ib-vakken{grid-template-columns:1fr 1fr}
   .ib-vak{padding:14px 16px;border-right:0;border-bottom:1px solid rgba(255,255,255,.14)}
-  .ib-vak:nth-child(odd){border-right:1px solid rgba(255,255,255,.14)}
+  .ib-vak:nth-child(odd){border-right:1px solid rgba(255,255,255,.14)}.ib-vak:last-child:nth-child(odd){grid-column:1/-1;border-right:0}
   .ib-vak b{font-size:17px}.ib-vak small{font-size:13px}
   .ib-knoppen{padding:12px 16px}.ib-knop{flex:1;justify-content:center}.ib-hoofd{margin-left:0}
 }

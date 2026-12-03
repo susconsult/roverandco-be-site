@@ -239,6 +239,8 @@ function datumBlad(a) {
 
 // Prijs uit de onderdelen: Gratis, €x of vanaf €x.
 function prijsTekst(a) {
+  // Prijzen pas tonen als het inschrijven open staat (zolang het dicht is, kunnen ze nog wijzigen).
+  if (!inschrijvingOpen(a) && !a.inschrijven_url) return null;
   const o = a.inschrijving?.onderdelen || [];
   if (!o.length) return a.prijs_tekst ? { w: a.prijs_tekst, s: "" } : null;
   const p = o.map((x) => Number(x.prijs) || 0).filter((x) => x > 0);
@@ -276,7 +278,7 @@ function infoBlok(a, tel, open) {
     const w = tel.heeftWagen ? `${tel.wagens} ${tel.wagens === 1 ? "wagen" : "wagens"}` : `${tel.personen} ${tel.personen === 1 ? "persoon" : "personen"}`;
     const s = tel.heeftWagen && tel.personen ? `${tel.personen} personen` : "";
     vierde = vak(IC.mensen, "Ingeschreven", w, s);
-  } else if (!open && !a.inschrijven_url && a.inschrijving?.onderdelen?.length && a.inschrijven_label) vierde = vak(IC.bel, "Inschrijven", a.inschrijven_label, "");
+  } else if (!open && !a.inschrijven_url && a.inschrijving?.onderdelen?.length && a.inschrijven_label) vierde = vak(IC.bel, "Inschrijven", "Opent binnenkort", "Prijzen volgen");
   const vakken = vak(IC.klok, "Wanneer", a.uren, a.uren_sub) + vak(IC.pin, "Waar", a.locatie, a.locatie_sub) + (pr ? vak(IC.ticket, "Prijs", pr.w, pr.s) : "") + vierde;
   const knopIns = open ? `<a class="ib-knop ib-hoofd" href="#inschrijven">Inschrijven</a>`
     : a.inschrijven_url ? `<a class="ib-knop ib-hoofd" href="${e(a.inschrijven_url)}" rel="noopener">${e(a.inschrijven_label || "Inschrijven")}</a>` : "";
