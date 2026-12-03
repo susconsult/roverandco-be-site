@@ -3,7 +3,7 @@
 // De bewerkschermen werken met verborgen JSON-velden die public/assets/js/beheer.js omzet naar knoppen en rijen.
 import { hoofdTabs } from "./beheer-leden.js";
 import { pagina, esc } from "./beheer.js";
-import { producten, activiteiten, product, activiteit, eur } from "./aanbod.js";
+import { producten, activiteiten, product, activiteit, eur, SOORTEN } from "./aanbod.js";
 import { activiteitOverzicht } from "./beheer-overzicht.js";
 
 const nu = () => new Date().toISOString();
@@ -201,8 +201,12 @@ function activiteitFormulier(a, email, fout = "") {
       ${veld("einde", "Einddatum (meerdaags)", a.einde, { type: "date", hulp: "Leeg bij één dag." })}
       ${veld("datum_label", "Datum kort", a.datum_label, { hulp: "Bv. Zo 22 nov. Leeg = automatisch." })}
       ${veld("datum_lang", "Datum lang", a.datum_lang, { hulp: "Bv. zondag 22 november 2026. Leeg = automatisch." })}
-      ${veld("locatie", "Locatie", a.locatie)}
-      ${veld("uren", "Uur", a.uren, { hulp: "Bv. Vanaf 10:00" })}
+      <div class="veld"><label for="v-soort">Soort</label><select id="v-soort" name="soort"><option value="">Kies…</option>${Object.entries(SOORTEN).map(([k, v]) => `<option value="${k}"${a.soort === k ? " selected" : ""}>${v}</option>`).join("")}</select><small>Staat boven de titel.</small></div>
+      ${veld("teller_vanaf", "Teller 'Ingeschreven' tonen vanaf", a.teller_vanaf ?? 5, { type: "number", hulp: "Aantal wagens (of personen als er geen wagens zijn). 0 = altijd." })}
+      ${veld("uren", "Wanneer (grote lijn)", a.uren, { hulp: "Bv. Vanaf 10:00, Vertrek 18:00, Vr 18:00 – zo 18:00" })}
+      ${veld("uren_sub", "Wanneer (kleine lijn)", a.uren_sub, { hulp: "Optioneel, bv. Meet 19:00 – 22:00" })}
+      ${veld("locatie", "Waar (grote lijn)", a.locatie, { hulp: "Bv. Kerk van Oostham, The Wolfgarage" })}
+      ${veld("locatie_sub", "Waar (kleine lijn)", a.locatie_sub, { hulp: "Optioneel, bv. Tessenderlo-Ham of naar Lille" })}
       ${veld("kort", "Korte tekst", a.kort, { breed: true, extra: "maxlength=300", hulp: "Op de kaartjes en bovenaan de pagina." })}
       <div class="veld breed"><label for="v-kenmerken">Kenmerken</label><textarea id="v-kenmerken" name="kenmerken" rows="3">${esc((a.kenmerken || []).join("\n"))}</textarea><small>Eén per lijn, bv. "Roadbook €15 per wagen". Staan als labels op de kaartjes.</small></div>
       ${veld("slug", "Adres (/activiteiten/…)", a.slug, { hulp: nieuw ? "Leeg laten: wordt gemaakt uit de titel." : "Liever niet wijzigen: oude links werken dan niet meer." })}
@@ -285,7 +289,8 @@ async function activiteitBewaren(request, env, oud, email) {
   const d = {
     ...(oud ? Object.fromEntries(Object.entries(oud).filter(([k]) => !["slug", "verborgen"].includes(k))) : {}),
     titel: g("titel", 120), datum, einde, datum_label: g("datum_label", 40) || auto.label, datum_lang: g("datum_lang", 80) || auto.lang,
-    locatie: g("locatie", 120), uren: g("uren", 80), kort: g("kort", 300), kenmerken: g("kenmerken", 2000).split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 8),
+    soort: Object.keys(SOORTEN).includes(g("soort", 20)) ? g("soort", 20) : "", teller_vanaf: f.get("teller_vanaf") === "" || f.get("teller_vanaf") == null ? 5 : Math.max(0, geheel(f.get("teller_vanaf"))),
+    locatie: g("locatie", 120), locatie_sub: g("locatie_sub", 120), uren: g("uren", 80), uren_sub: g("uren_sub", 80), kort: g("kort", 300), kenmerken: g("kenmerken", 2000).split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 8),
     omschrijving_html: schoonHtml(f.get("omschrijving_html")),
     foto: foto("foto"), foto_alt: g("foto_alt", 150), banner_foto: foto("banner_foto"), affiche: foto("affiche"), foto_credit: g("foto_credit", 100),
     banner_groen: f.get("banner_groen") === "1", fotos: galerij, fotos_titel: g("fotos_titel", 100),

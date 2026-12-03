@@ -10,6 +10,7 @@ import { nieuwsteBerichten, nieuwLijst } from "./forum-nieuw.js";
 import kalenderAnderen from "../../data/kalender.json";
 import { slotBezetting } from "./opslag.js";
 import { qrActiviteit } from "./qr-activiteit.js";
+import { activiteitCijfers } from "./beheer-overzicht.js";
 
 const DOMEIN = "https://roverandco.be";
 const vandaag = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Brussels" });
@@ -85,9 +86,10 @@ function img(naam, alt, { cls = "", sizes = "100vw", prio = false, pos = null } 
   if (String(naam).startsWith("/")) return `<img ${a}src="${e(naam)}" alt="${e(alt)}"${load}>`;
   return `<img ${a}src="/assets/img/${e(naam)}-s.webp" srcset="/assets/img/${e(naam)}-s.webp 800w, /assets/img/${e(naam)}.webp 1600w" sizes="${sizes}" alt="${e(alt)}"${load}>`;
 }
-function banner(eyebrow, titel, intro = "", foto = null, alt = "", pos = null, groen = false, kruim = null, vast = false) {
+function banner(eyebrow, titel, intro = "", foto = null, alt = "", pos = null, groen = false, kruim = null, vast = false, blad = "") {
   if (!vast) { foto = willekeurigeBanner(); alt = ""; pos = null; }
-  return `<section class="banner banner-foto">${foto ? img(foto, alt, { prio: true, pos }) : ""}<div class="wrap">${kruimel(kruim || [[eyebrow]])}<div class="eyebrow">${e(eyebrow)}</div><h1>${e(titel)}</h1>${intro ? `<p>${e(intro)}</p>` : ""}</div></section>`;
+  const kop = `<div class="eyebrow">${e(eyebrow)}</div><h1>${e(titel)}</h1>${intro ? `<p>${e(intro)}</p>` : ""}`;
+  return `<section class="banner banner-foto">${foto ? img(foto, alt, { prio: true, pos }) : ""}<div class="wrap">${kruimel(kruim || [[eyebrow]])}${blad ? `<div class="ib-kop">${blad}<div>${kop}</div></div>` : kop}</div></section>`;
 }
 function galerij(items) {
   return '<div class="gallery">' + items.map(([n, a]) =>
@@ -217,24 +219,115 @@ function inschrijfKaart(a, bezet = {}) {
 <div class="ins-balk" id="ins-balk" hidden><span><small>Totaal</small><b id="ins-balk-tot">€0,00</b></span><a class="btn" href="#inschrijven">Inschrijven</a></div>`;
 }
 
+/* ---------------- infoblok (sjabloon voor elk soort activiteit) ---------------- */
+
+export const SOORTEN = { meeting: "Meeting", rit: "Rit", weekend: "Weekend", beurs: "Beurs / evenement" };
+const DAG = ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"];
+const MND = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+const dt = (s) => new Date(s + "T12:00:00Z");
+
+// Kalenderblaadje: VRIJDAG / 18 / dec 2026, of 28–30 / mei / 2027 bij meerdaags.
+function datumBlad(a) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(a.datum || "")) return "";
+  const d = dt(a.datum), x = a.einde && a.einde > a.datum ? dt(a.einde) : null;
+  let boven, groot, onder;
+  if (!x) { boven = DAG[d.getUTCDay()]; groot = d.getUTCDate(); onder = `${MND[d.getUTCMonth()]} ${d.getUTCFullYear()}`; }
+  else if (x.getUTCMonth() === d.getUTCMonth()) { boven = `${d.getUTCDate()}–${x.getUTCDate()}`; groot = MND[d.getUTCMonth()]; onder = d.getUTCFullYear(); }
+  else { boven = `${d.getUTCDate()} ${MND[d.getUTCMonth()]} –`; groot = x.getUTCDate(); onder = `${MND[x.getUTCMonth()]} ${x.getUTCFullYear()}`; }
+  return `<div class="ib-blad" aria-hidden="true"><b>${e(boven)}</b><span>${e(groot)}</span><small>${e(onder)}</small></div>`;
+}
+
+// Prijs uit de onderdelen: Gratis, €x of vanaf €x.
+function prijsTekst(a) {
+  const o = a.inschrijving?.onderdelen || [];
+  if (!o.length) return a.prijs_tekst ? { w: a.prijs_tekst, s: "" } : null;
+  const p = o.map((x) => Number(x.prijs) || 0).filter((x) => x > 0);
+  if (!p.length) return { w: "Gratis", s: "Wel inschrijven" };
+  const min = Math.min(...p), pers = [...new Set(o.filter((x) => x.prijs).map((x) => x.per))];
+  return { w: (p.length > 1 && Math.max(...p) > min ? "Vanaf " : "") + eur(min).replace(",00", ""), s: o.length > 1 ? "Per onderdeel" : (PER[pers[0]] || "") };
+}
+
+async function teller(env, a) {
+  if (!inschrijvingOpen(a)) return null;
+  try {
+    const c = await activiteitCijfers(env, a);
+    const vanaf = Number.isFinite(Number(a.teller_vanaf)) && a.teller_vanaf !== "" ? Number(a.teller_vanaf) : 5;
+    const heeftWagen = (a.inschrijving.onderdelen || []).some((o) => o.per === "wagen");
+    const maat = heeftWagen ? c.wagens : c.personen;
+    if (!maat || maat < vanaf) return null;
+    return { wagens: c.wagens, personen: c.personen, heeftWagen };
+  } catch { return null; }
+}
+
+function infoBlok(a, tel, open) {
+  const vak = (icoon, label, w, s) => w ? `<div class="ib-vak"><span class="ib-l">${icoon}${e(label)}</span><b>${e(w)}</b>${s ? `<small>${e(s)}</small>` : ""}</div>` : "";
+  const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const IC = {
+    klok: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>'),
+    pin: svg('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'),
+    ticket: svg('<path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10"/>'),
+    mensen: svg('<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5a3 3 0 0 1 0 6M21 20a6 6 0 0 0-4-5.6"/>'),
+    bel: svg('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>'),
+    agenda: svg('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M12 13v5M9.5 15.5h5"/>'),
+  };
+  const pr = prijsTekst(a);
+  let vierde = "";
+  if (tel) {
+    const w = tel.heeftWagen ? `${tel.wagens} ${tel.wagens === 1 ? "wagen" : "wagens"}` : `${tel.personen} ${tel.personen === 1 ? "persoon" : "personen"}`;
+    const s = tel.heeftWagen && tel.personen ? `${tel.personen} personen` : "";
+    vierde = vak(IC.mensen, "Ingeschreven", w, s);
+  } else if (!open && !a.inschrijven_url && a.inschrijving?.onderdelen?.length && a.inschrijven_label) vierde = vak(IC.bel, "Inschrijven", a.inschrijven_label, "");
+  const vakken = vak(IC.klok, "Wanneer", a.uren, a.uren_sub) + vak(IC.pin, "Waar", a.locatie, a.locatie_sub) + (pr ? vak(IC.ticket, "Prijs", pr.w, pr.s) : "") + vierde;
+  const knopIns = open ? `<a class="ib-knop ib-hoofd" href="#inschrijven">Inschrijven</a>`
+    : a.inschrijven_url ? `<a class="ib-knop ib-hoofd" href="${e(a.inschrijven_url)}" rel="noopener">${e(a.inschrijven_label || "Inschrijven")}</a>` : "";
+  const agenda = a.datum ? `<a class="ib-knop" href="/activiteiten/${e(a.slug)}/agenda.ics" download>${IC.agenda}In mijn agenda</a>` : "";
+  return `<section class="ib"><div class="wrap"><div class="ib-kaart">
+  ${vakken ? `<div class="ib-vakken">${vakken}</div>` : ""}
+  ${agenda || knopIns ? `<div class="ib-knoppen">${agenda}${knopIns}</div>` : ""}
+</div></div></section>`;
+}
+
+// .ics voor iPhone, Google en Outlook. Uren uit "uren" (eerste = start, tweede = einde), anders hele dag.
+function agendaIcs(a) {
+  if (!a.datum) return null;
+  const tijden = [...String(`${a.uren || ""} ${a.uren_sub || ""}`).matchAll(/(\d{1,2})[:.h](\d{2})/g)].map((m) => [Number(m[1]), Number(m[2])]).filter(([u, m]) => u < 24 && m < 60);
+  const d8 = (s) => s.replaceAll("-", "");
+  const volgende = (s) => { const x = dt(s); x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); };
+  const hm = ([u, m]) => `T${String(u).padStart(2, "0")}${String(m).padStart(2, "0")}00`;
+  let start, einde;
+  if (tijden.length) {
+    const t2 = tijden.length > 1 ? tijden[tijden.length - 1] : [Math.min(23, tijden[0][0] + 3), tijden[0][1]];
+    start = `DTSTART;TZID=Europe/Brussels:${d8(a.datum)}${hm(tijden[0])}`;
+    einde = `DTEND;TZID=Europe/Brussels:${d8(a.einde || a.datum)}${hm(t2)}`;
+  } else {
+    start = `DTSTART;VALUE=DATE:${d8(a.datum)}`;
+    einde = `DTEND;VALUE=DATE:${d8(volgende(a.einde || a.datum))}`;
+  }
+  const t = (s) => String(s || "").replace(/[\;,]/g, (c) => "\\" + c).replace(/\r?\n/g, "\\n");
+  const nu = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const url = `${DOMEIN}/activiteiten/${a.slug}`;
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Rover & Co//Activiteiten//NL", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    "BEGIN:VTIMEZONE", "TZID:Europe/Brussels", "BEGIN:DAYLIGHT", "TZOFFSETFROM:+0100", "TZOFFSETTO:+0200", "TZNAME:CEST", "DTSTART:19700329T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU", "END:DAYLIGHT",
+    "BEGIN:STANDARD", "TZOFFSETFROM:+0200", "TZOFFSETTO:+0100", "TZNAME:CET", "DTSTART:19701025T030000", "RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU", "END:STANDARD", "END:VTIMEZONE",
+    "BEGIN:VEVENT", `UID:${a.slug}@roverandco.be`, `DTSTAMP:${nu}`, start, einde, `SUMMARY:${t(a.titel)}`,
+    `LOCATION:${t(a.locatie)}`, `DESCRIPTION:${t((a.kort ? a.kort + "\n\n" : "") + url)}`, `URL:${url}`,
+    "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  return new Response(ics, { headers: { "content-type": "text/calendar; charset=utf-8", "content-disposition": `attachment; filename="${a.slug}.ics"`, "cache-control": "public, max-age=300" } });
+}
+
 async function activiteitPagina(env, request, slug) {
   const a = await activiteit(env, slug);
   if (!a) return null;
   if (a.extern_url) return Response.redirect(a.extern_url, 302);
   const open = inschrijvingOpen(a);
-  const knop = open
-    ? `<a class="btn btn-solid" href="#inschrijven" style="width:100%;justify-content:center">Inschrijven</a><p class="note">Het formulier staat onderaan deze pagina. ${gratis(a) ? "Inschrijven is gratis." : "Je betaalt veilig online via Viva."}</p>`
-    : a.inschrijven_url ? `<a class="btn btn-solid" href="${e(a.inschrijven_url)}" rel="noopener" style="width:100%;justify-content:center">${e(a.inschrijven_label || "Inschrijven")}</a><p class="note">Inschrijven en betalen gebeurt voorlopig nog via onze huidige webshop.</p>`
-    : a.inschrijven_label ? `<span class="btn btn-solid" aria-disabled="true" style="width:100%;justify-content:center">${e(a.inschrijven_label)}</span>` : "";
-  const kop = banner(a.datum_lang || "", a.titel, a.kort || "", a.banner_foto || a.foto, a.foto_alt || a.titel, a.banner_pos || a.foto_pos, !!a.banner_groen, [["Activiteiten", "/activiteiten"], [a.titel]], true) + aftellen(a);
+  const kop = banner(datumBlad(a) ? (SOORTEN[a.soort] || "Activiteit") : (a.datum_lang || ""), a.titel, a.kort || "", a.banner_foto || a.foto, a.foto_alt || a.titel, a.banner_pos || a.foto_pos, !!a.banner_groen, [["Activiteiten", "/activiteiten"], [a.titel]], true, datumBlad(a)) + infoBlok(a, await teller(env, a), open) + aftellen(a);
   if (open) {
     // Eerste alinea als intro (op gsm boven de inschrijfkaart), de rest eronder.
     const html = a.omschrijving_html || "", k = html.indexOf("</p>");
     const intro = k > 0 ? html.slice(0, k + 4) : html, rest = k > 0 ? html.slice(k + 4) : "";
-    const labels = [a.datum_lang, a.locatie, a.uren].filter(Boolean).map((x) => `<span>${e(x)}</span>`).join("");
     let body = kop + `
 <section class="act-sec"><div class="wrap act-grid">
-  <div class="act-intro">${labels ? `<div class="act-labels">${labels}</div>` : ""}<div class="prose">${intro}</div></div>
+  <div class="act-intro"><div class="prose">${intro}</div></div>
   ${inschrijfKaart(a, a.inschrijving?.tijdsloten?.max_per_slot ? await slotBezetting(env, a.slug) : {})}
   <div class="act-meer"><div class="prose">${rest}</div>${a.affiche ? `<div class="act-affiche">${affiche(a)}<span>Affiche, klik om te vergroten</span></div>` : ""}</div>
 </div></section>` + fotoblok(a);
@@ -244,11 +337,7 @@ async function activiteitPagina(env, request, slug) {
   let body = kop + `
 <section><div class="wrap detail">
   <div class="prose">${a.omschrijving_html || ""}</div>
-  <div class="ev-side"><aside class="card"><h3>In het kort</h3><ul class="facts">
-    ${a.datum_lang ? `<li><span>Datum</span><span>${e(a.datum_lang)}</span></li>` : ""}
-    ${a.locatie ? `<li><span>Locatie</span><span>${e(a.locatie)}</span></li>` : ""}
-    ${a.uren ? `<li><span>Uur</span><span>${e(a.uren)}</span></li>` : ""}
-  </ul>${knop}</aside>${affiche(a)}</div>
+  <div class="ev-side">${affiche(a)}</div>
 </div></section>` + fotoblok(a);
   if (a.foto_credit) body += `<section style="padding-top:0"><div class="wrap"><p class="fotocredit">Foto bovenaan: ${e(a.foto_credit)}</p></div></section>`;
   return pagina(env, request, { titel: a.titel, pad: `/activiteiten/${a.slug}`, desc: `${a.titel}: ${a.kort || ""}`, inhoud: body, noindex: a.verborgen });
@@ -368,6 +457,10 @@ export async function aanbod(request, env, url) {
   if ((m = p.match(/^\/activiteiten\/([a-z0-9-]{1,80})\/qr(?:\.(svg|eps))?$/))) {
     const a = await activiteit(env, m[1]);
     return a ? qrActiviteit(a, m[2] || "pagina") : null;
+  }
+  if ((m = p.match(/^\/activiteiten\/([a-z0-9-]{1,80})\/agenda\.ics$/))) {
+    const a = await activiteit(env, m[1]);
+    return a && !a.extern_url ? agendaIcs(a) : null;
   }
   if ((m = p.match(/^\/activiteiten\/([a-z0-9-]{1,80})$/))) return activiteitPagina(env, request, m[1]);
   return null;

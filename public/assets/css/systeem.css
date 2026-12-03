@@ -492,3 +492,32 @@ html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100
 .nt-keuze:hover:not(:disabled){border-color:var(--green)}.nt-keuze:disabled{cursor:default;opacity:.6}.nt-keuze.gekozen{opacity:1;border-color:var(--green);background:#dcefe2}
 .nt-combo{color:#c8891a}
 @media(max-width:640px){.nt-hintknop{padding:6px 10px;font-size:12px}}
+/* Activiteit: datumblaadje in de banner + infoblok (één sjabloon voor elk soort activiteit) */
+.ib-kop{display:flex;gap:22px;align-items:center}
+.ib-blad{flex:none;width:96px;background:var(--white);border-radius:12px;overflow:hidden;text-align:center;color:var(--green);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.ib-blad b{display:block;background:var(--green);color:var(--white);font-family:var(--head);font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:13px;padding:5px 4px}
+.ib-blad span{display:block;font-family:var(--head);font-weight:900;font-size:46px;line-height:1.05;padding-top:4px}
+.ib-blad small{display:block;font-weight:600;font-size:13px;padding:0 4px 8px}
+.ib{padding:0!important;position:relative;z-index:2;margin-top:-34px}
+.ib-kaart{background:var(--green);color:var(--white);border-radius:var(--r2,18px);overflow:hidden;box-shadow:var(--schaduw)}
+.ib-vakken{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.ib-vak{padding:20px 22px;border-right:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column;gap:2px;min-width:0}
+.ib-vak:last-child{border-right:0}
+.ib-l{display:flex;align-items:center;gap:7px;color:var(--green-light);font-size:var(--fs-sm);font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+.ib svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ib-vak b{font-size:20px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.ib-vak small{color:#D7E4DA;font-size:14px}
+.ib-knoppen{display:flex;gap:10px;flex-wrap:wrap;padding:14px 22px;border-top:1px solid rgba(255,255,255,.14)}
+.ib-knop{display:inline-flex;align-items:center;gap:8px;border:1.5px solid rgba(255,255,255,.55);color:var(--white);border-radius:999px;padding:9px 18px;font-weight:600;font-size:var(--fs-ui);text-decoration:none}
+.ib-knop:hover{background:rgba(255,255,255,.1)}
+.ib-hoofd{margin-left:auto;background:var(--white);color:var(--green);border-color:var(--white)}
+.ib-hoofd:hover{background:var(--sand)}
+.ib + .aftellen{margin-top:28px}.ib + section,.ib + .aftellen + section{padding-top:var(--sec-kort)}
+@media(max-width:700px){
+  .ib-kop{gap:14px;align-items:flex-start}.ib-blad{width:74px}.ib-blad span{font-size:34px}.ib-blad b,.ib-blad small{font-size:11px}
+  .ib{margin-top:-24px}.ib-vakken{grid-template-columns:1fr 1fr}
+  .ib-vak{padding:14px 16px;border-right:0;border-bottom:1px solid rgba(255,255,255,.14)}
+  .ib-vak:nth-child(odd){border-right:1px solid rgba(255,255,255,.14)}
+  .ib-vak b{font-size:17px}.ib-vak small{font-size:13px}
+  .ib-knoppen{padding:12px 16px}.ib-knop{flex:1;justify-content:center}.ib-hoofd{margin-left:0}
+}
