@@ -1,5 +1,12 @@
 [
  {
+  "slug": "land-rover-discovery",
+  "titel": "De Land Rover Discovery: van 1989 tot vandaag",
+  "foto": "blog/land-rover-discovery",
+  "rubriek": "Geschiedenis",
+  "datum": "4 december 2026"
+ },
+ {
   "slug": "200tdi-300tdi-verschillen",
   "titel": "200Tdi en 300Tdi: de verschillen",
   "foto": "blog/200tdi-300tdi-verschillen",
@@ -18,13 +25,6 @@
   "titel": "Het koelsysteem van een klassieke Land Rover",
   "foto": "blog/koelsysteem-klassieke-land-rover",
   "rubriek": "Onderhoud",
-  "datum": "24 november 2026"
- },
- {
-  "slug": "camel-trophy",
-  "titel": "Camel Trophy: de Olympische Spelen van het modderwerk",
-  "foto": "blog/camel-trophy",
-  "rubriek": "Geschiedenis",
   "datum": "24 november 2026"
  }
 ]
