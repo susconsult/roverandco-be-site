@@ -142,3 +142,8 @@ CREATE INDEX IF NOT EXISTS idx_zoekertjes_status ON zoekertjes(status, aangemaak
 -- NATO-training op CB-kanaal 40 (26 nov 2026). Wordt ook vanzelf aangemaakt door src/lib/cb-training.js.
 CREATE TABLE IF NOT EXISTS nato_score (lid_id INTEGER PRIMARY KEY, xp INTEGER NOT NULL DEFAULT 0, reeks INTEGER NOT NULL DEFAULT 0, langste INTEGER NOT NULL DEFAULT 0, laatste_dag TEXT, sessies INTEGER NOT NULL DEFAULT 0, juist INTEGER NOT NULL DEFAULT 0, totaal INTEGER NOT NULL DEFAULT 0, bijgewerkt TEXT);
 CREATE TABLE IF NOT EXISTS nato_dagen (lid_id INTEGER NOT NULL, dag TEXT NOT NULL, xp INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (lid_id, dag));
+
+-- /beheer/mails: mails die Pieter zelf opstelt (src/lib/mails-bouw.js maakt de tabel ook zelf aan).
+-- Ontvangers staan in mail_wachtrij met campagne 'mail' en sleutel '<mail-id>|<e-mail>'.
+CREATE TABLE IF NOT EXISTS mails (id INTEGER PRIMARY KEY, status TEXT NOT NULL DEFAULT 'concept', soort TEXT NOT NULL DEFAULT 'info',
+  doel TEXT NOT NULL DEFAULT '', data TEXT NOT NULL DEFAULT '{}', gepland_op TEXT, aangemaakt TEXT NOT NULL, bijgewerkt TEXT, door TEXT, verstuurd_op TEXT);

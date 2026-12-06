@@ -335,7 +335,7 @@ async function teken(env, tekst) {
   const s = await crypto.subtle.sign("HMAC", await sleutel(env), new TextEncoder().encode(tekst));
   return [...new Uint8Array(s)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
-async function metMeting(env, m, id, afmeld) {
+export async function metMeting(env, m, id, afmeld) {
   const urls = [...new Set([...m.html.matchAll(/href="(https?:\/\/[^"]+)"/g)].map((x) => x[1].replace(/&amp;/g, "&")))].filter((u) => u !== afmeld);
   const kaart = {};
   for (const u of urls) kaart[u] = `${SITE}/m/k/${id}/${await teken(env, id + "|" + u)}?u=${encodeURIComponent(u)}`;

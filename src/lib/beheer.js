@@ -2,6 +2,7 @@
 // Login met een code per mail (via Resend): e-mail invullen -> code van 6 cijfers (10 min geldig, max 5 pogingen)
 // -> sessie van 30 dagen in een cookie (HttpOnly, Secure, alleen voor /beheer).
 // Wie mag: BEHEER_EMAILS (komma-lijst in Cloudflare-variabelen; standaard pieter@roverandco.be).
+import { beheerMails } from "./beheer-mails.js";
 import { verstuur, htmlMail, alinea } from "./mail.js";
 import { eur, leveringTekst, artikelTekst, lijnTekst, adres } from "./opslag.js";
 import { beheerAanbod } from "./beheer-aanbod.js";
@@ -164,7 +165,7 @@ html{touch-action:pan-x pan-y}`;
 const MENU = [
   ["", [["home", "Overzicht", "/beheer", "home"]]],
   ["Verkoop", [["bestelling", "Bestellingen", "/beheer?soort=bestelling", "zak", "bestellingen"], ["inschrijving", "Inschrijvingen", "/beheer?soort=inschrijving", "ticket", "inschrijvingen"], ["scan", "Scan (tickets)", "/scan", "ticket"]]],
-  ["Community", [["leden", "Leden", "/beheer/leden", "leden", "leden"], ["meldingen", "Meldingen", "/beheer/meldingen", "vlag", "meldingen"], ["log", "Log", "/beheer/log", "lijst"], ["maandmail", "Maandmail", "/beheer/maandmail", "mail"]]],
+  ["Community", [["leden", "Leden", "/beheer/leden", "leden", "leden"], ["meldingen", "Meldingen", "/beheer/meldingen", "vlag", "meldingen"], ["log", "Log", "/beheer/log", "lijst"], ["mails", "Mails", "/beheer/mails", "mail"], ["maandmail", "Maandmail", "/beheer/maandmail", "mail"]]],
   ["Aanbod", [["p", "Producten", "/beheer/producten", "shirt"], ["a", "Activiteiten", "/beheer/activiteiten", "kalender"], ["g", "Gids", "/beheer/gids", "pin", "gids"]]],
 ];
 const I = {
@@ -403,6 +404,8 @@ export async function beheer(request, env, url) {
   if (gd) return gd;
   const tm = await beheerTestmail(request, env, url, w.email);
   if (tm) return tm;
+  const ml = await beheerMails(request, env, url, w.email);
+  if (ml) return ml;
   const vs = await beheerVersturen(request, env, url, w.email);
   if (vs) return vs;
   const mm = await beheerMaandmail(request, env, url, w.email);

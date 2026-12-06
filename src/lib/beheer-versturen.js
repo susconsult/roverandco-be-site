@@ -9,6 +9,7 @@ import { wachtwoordLink, afmeldLink } from "./leden.js";
 import { onderhoudAan } from "./onderhoud.js";
 import KALENDER from "../../data/kalender.json";
 import { maandMailVoor } from "./maandmail.js";
+import { mailVoorWachtrij } from "./mails-bouw.js";
 
 // Kort mailtje aan organisatoren van wie we activiteiten in de kalender zetten (tekst goedgekeurd door Pieter 20 nov 2026).
 // mail_wachtrij: sleutel = waarde van "org" in data/kalender.json, naam = aanspreking.
@@ -68,6 +69,7 @@ const wacht = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function bouw(env, campagne, rij) {
   if (campagne === "maandmail") return maandMailVoor(env, rij);
+  if (campagne === "mail") return mailVoorWachtrij(env, rij); // /beheer/mails
   const lid = rij.lid_id ? await env.SHOP_DB.prepare("SELECT * FROM leden WHERE id = ?").bind(rij.lid_id).first() : null;
   const ww = lid && !lid.wachtwoord ? await wachtwoordLink(env, SITE, lid.id, { behoud: true }) : "";
   if (campagne === "kalender") return kalenderMail(rij);
@@ -82,8 +84,8 @@ async function bouw(env, campagne, rij) {
   return aankondigingMail(lid, { site: SITE, wachtwoordLink: ww, afmeldLink: await afmeldLink(env, SITE, lid.id) });
 }
 
-export async function verstuurRonde(env, campagne, email) {
-  const rijen = (await env.SHOP_DB.prepare("SELECT * FROM mail_wachtrij WHERE campagne = ? AND status = 'wacht' ORDER BY id LIMIT ?").bind(campagne, PER_KEER).all()).results || [];
+export async function verstuurRonde(env, campagne, email, aantal = PER_KEER) {
+  const rijen = (await env.SHOP_DB.prepare("SELECT * FROM mail_wachtrij WHERE campagne = ? AND status = 'wacht' ORDER BY id LIMIT ?").bind(campagne, aantal).all()).results || [];
   let ok = 0, fout = 0;
   for (const rij of rijen) {
     // Eerst claimen, zodat een dubbele klik of twee tabbladen nooit twee keer dezelfde mail sturen.
@@ -102,7 +104,7 @@ export async function verstuurRonde(env, campagne, email) {
     await wacht(400); // rustig aan: Resend laat een paar mails per seconde toe
   }
   if (ok || fout) await env.SHOP_DB.prepare("INSERT INTO lid_log (lid_id, soort, tekst, link, aangemaakt) VALUES (0, 'beheer', ?, '/beheer/versturen', ?)")
-    .bind(`${CAMPAGNES[campagne].titel}: ${ok} verstuurd${fout ? `, ${fout} mislukt` : ""} door ${email}`, new Date().toISOString()).run().catch(() => {});
+    .bind(`${CAMPAGNES[campagne]?.titel || "Mails"}: ${ok} verstuurd${fout ? `, ${fout} mislukt` : ""} door ${email}`, new Date().toISOString()).run().catch(() => {});
   return { ok, fout };
 }
 
