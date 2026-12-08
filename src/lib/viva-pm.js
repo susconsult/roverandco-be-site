@@ -247,7 +247,8 @@ export async function boekMutatie(env, rij, wie) {
     }
   } else if (rij.soort === "kost") {
     // Alleen kosten van een betaling die we kennen (beschermt tegen valse meldingen).
-    const ouder = await env.SHOP_DB.prepare("SELECT id FROM viva_mutaties WHERE id = ?").bind("b:" + rij.transactie).first();
+    // Herstelde maandkosten (bron 'herstel') hebben geen bijhorende betaling.
+    const ouder = rij.bron === "herstel" ? true : await env.SHOP_DB.prepare("SELECT id FROM viva_mutaties WHERE id = ?").bind("b:" + rij.transactie).first();
     if (!ouder) {
       const oud = Date.now() - new Date(rij.ontvangen).getTime() > 2 * 86400_000;
       if (oud) { const t = "Geen bijhorende betaling gevonden."; await zet(env, rij, { status: "controle", fout: t }); await log(env, rij.id, wie, t); }
@@ -256,7 +257,7 @@ export async function boekMutatie(env, rij, wie) {
     if (Math.abs(rij.bedrag_cent) > 2000) { const t = "Kost hoger dan € 20: manueel nakijken."; await zet(env, rij, { status: "controle", fout: t }); await log(env, rij.id, wie, t); return { ok: false, fout: t }; }
     if (!pm.purchase_id) {
       const r = await pmVraag(env, "purchases.json", { supplier: { type_id: c.leverancier_type ?? "0", name: c.leverancier_naam },
-        purchase: { date: datum, amount_at_0: bedragTekst(rij.bedrag_cent), cost_category_id: c.kost_cat, description: `Viva-commissie · ${rij.transactie.slice(0, 8)}` } });
+        purchase: { date: datum, amount_at_0: bedragTekst(rij.bedrag_cent), cost_category_id: c.kost_cat, description: rij.bron === "herstel" ? (rij.omschrijving || "Viva-kosten") : `Viva-commissie · ${rij.transactie.slice(0, 8)}` } });
       if (!r.ok) return mislukt(r, "Kost aanmaken");
       pm.purchase_id = idUit(r.data, "purchase");
       if (!pm.purchase_id) { await bewaarPm(); return mislukt({ onzeker: true }, "Kost aanmaken (geen id in antwoord)"); }
