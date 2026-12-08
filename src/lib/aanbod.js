@@ -50,7 +50,8 @@ export const inschrijvingOpen = (a) => {
 // Zelfde vorm als het vroegere src/catalogus.json: voor de prijscontrole in src/index.js.
 export async function laadCatalogus(env) {
   const cat = {};
-  for (const p of await producten(env)) {
+  // Ook verborgen producten: die zijn via hun link te koop (bv. een testproduct).
+  for (const p of await producten(env, { ookVerborgen: true })) {
     cat[p.slug] = { naam: p.naam, prijs: Number(p.prijs) || 0, opties: (p.opties || []).map((o) => ({
       naam: o.naam, verplicht: !!o.verplicht, waarden: (o.waarden || []).filter((v) => !v.uit).map((v) => ({ waarde: v.waarde, meerprijs: Number(v.meerprijs) || 0 })),
     })) };
