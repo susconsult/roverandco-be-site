@@ -181,8 +181,8 @@ export const lijstUit = (d, sleutel) => Array.isArray(d) ? d : Array.isArray(d?.
 
 /* ---------------- boeken ---------------- */
 // Penningmeester eist bij een aankoop een aankoopregel met kostentype, BTW-bedrag en aftrek (vzw zonder btw: 0%).
-const aankoopRegel = (c, cent) => ({ purchase_items_attributes: { 0: { cost_type_id: c.kost_type || "6", cost_category_id: c.kost_cat,
-  amount_excl_vat: bedragTekst(cent), vat_amount: "0.00", amount_incl_vat: bedragTekst(cent), deductable_percentage_vat: "0", not_in_vat_submission: "0" } } });
+const aankoopRegel = (c, cent) => ({ amount_at_0: bedragTekst(cent), cost_type_id: c.kost_type || "6", cost_category_id: c.kost_cat,
+  vat_amount: "0.00", amount_excl_vat: bedragTekst(cent), amount_incl_vat: bedragTekst(cent), deductable_percentage_vat: "0" });
 
 
 async function zet(env, rij, velden) {
