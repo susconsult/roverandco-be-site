@@ -81,7 +81,26 @@ function vivaAdressen(env) {
   };
 }
 
+
+// Betalen via Viva lukt niet: melding (belletje) voor de beheerders, hoogstens één keer per uur.
+async function meldVivaFout(env, nr, fout) {
+  const uur = new Date().toISOString().slice(0, 13);
+  const al = await env.SHOP_DB.prepare("SELECT 1 FROM lid_meldingen WHERE tekst LIKE 'Viva weigert betalingen%' AND aangemaakt >= ?").bind(uur).first();
+  if (al) return;
+  const mails = (env.BEHEER_EMAILS || "pieter@roverandco.be").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
+  const { results = [] } = await env.SHOP_DB.prepare(`SELECT id FROM leden WHERE lower(email) IN (${mails.map(() => "?").join(",")})`).bind(...mails).all();
+  const t = new Date().toISOString();
+  for (const r of results) await env.SHOP_DB.prepare("INSERT INTO lid_meldingen (lid_id, tekst, link, aangemaakt) VALUES (?, ?, ?, ?)")
+    .bind(r.id, `Viva weigert betalingen: bestelling ${nr} kon niet betalen (${fout.slice(0, 60)})`.slice(0, 200), "/beheer", t).run();
+}
+
+// Viva weigert soms even (bv. 403). Dan proberen we het na enkele seconden nog één keer.
 async function vivaToken(env) {
+  try { return await vivaTokenEenmaal(env); }
+  catch (e) { await new Promise((ok) => setTimeout(ok, 3000)); return await vivaTokenEenmaal(env); }
+}
+
+async function vivaTokenEenmaal(env) {
   const r = await fetch(vivaAdressen(env).token, {
     method: "POST",
     headers: {
@@ -291,6 +310,7 @@ async function plaats(request, env, soort) {
     code = await vivaOrder(env, { bedrag: payload.totaal, omschrijving: S.omschrijving(res.record, nr), klant: res.record.klant, ref: nr });
   } catch (e) {
     console.error("vivaOrder", nr, e?.message);
+    await meldVivaFout(env, nr, String(e?.message || e)).catch(() => {});
     try { await env.SHOP_DB.prepare("UPDATE registraties SET notitie = ? WHERE nummer = ?").bind("Viva-fout: " + String(e?.message || e).slice(0, 500), nr).run(); } catch {}
     return json({ ok: false, fout: "Betalen lukt nu even niet. Je gegevens zijn bewaard, probeer zo meteen opnieuw." }, 502);
   }
