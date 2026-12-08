@@ -180,6 +180,10 @@ const idUit = (d, sleutel) => d?.id ?? d?.[sleutel]?.id ?? d?.data?.id ?? null;
 export const lijstUit = (d, sleutel) => Array.isArray(d) ? d : Array.isArray(d?.[sleutel]) ? d[sleutel] : Array.isArray(d?.data) ? d.data : [];
 
 /* ---------------- boeken ---------------- */
+// Penningmeester eist bij een aankoop een aankoopregel met kostentype, BTW-bedrag en aftrek (vzw zonder btw: 0%).
+const aankoopRegel = (c, cent) => ({ purchase_items_attributes: { 0: { cost_type_id: c.kost_type || "6", cost_category_id: c.kost_cat,
+  amount_excl_vat: bedragTekst(cent), vat_amount: "0.00", amount_incl_vat: bedragTekst(cent), deductable_percentage_vat: "0", not_in_vat_submission: "0" } } });
+
 
 async function zet(env, rij, velden) {
   const sets = Object.keys(velden).map((k) => `${k} = ?`).join(", ");
@@ -257,7 +261,7 @@ export async function boekMutatie(env, rij, wie) {
     if (Math.abs(rij.bedrag_cent) > 2000) { const t = "Kost hoger dan € 20: manueel nakijken."; await zet(env, rij, { status: "controle", fout: t }); await log(env, rij.id, wie, t); return { ok: false, fout: t }; }
     if (!pm.purchase_id) {
       const r = await pmVraag(env, "purchases.json", { supplier: { type_id: c.leverancier_type ?? "0", name: c.leverancier_naam },
-        purchase: { date: datum, amount_at_0: bedragTekst(rij.bedrag_cent), cost_category_id: c.kost_cat, cost_type_id: c.kost_type || "6", deductable_percentage_vat: "0", description: rij.bron === "herstel" ? (rij.omschrijving || "Viva-kosten") : `Viva-commissie · ${rij.transactie.slice(0, 8)}` } });
+        purchase: { date: datum, ...aankoopRegel(c, rij.bedrag_cent), description: rij.bron === "herstel" ? (rij.omschrijving || "Viva-kosten") : `Viva-commissie · ${rij.transactie.slice(0, 8)}` } });
       if (!r.ok) return mislukt(r, "Kost aanmaken");
       pm.purchase_id = idUit(r.data, "purchase");
       if (!pm.purchase_id) { await bewaarPm(); return mislukt({ onzeker: true }, "Kost aanmaken (geen id in antwoord)"); }
@@ -286,7 +290,7 @@ export async function boekMutatie(env, rij, wie) {
     if (fee > 0 && fee <= 500) {
       if (!pm.fee_purchase_id) {
         const r = await pmVraag(env, "purchases.json", { supplier: { type_id: c.leverancier_type ?? "0", name: c.leverancier_naam },
-          purchase: { date: datum, amount_at_0: bedragTekst(fee), cost_category_id: c.kost_cat, cost_type_id: c.kost_type || "6", deductable_percentage_vat: "0", description: "Overboeking naar IBAN kosten" } });
+          purchase: { date: datum, ...aankoopRegel(c, fee), description: "Overboeking naar IBAN kosten" } });
         if (!r.ok) return mislukt(r, "Kost overschrijving aanmaken");
         pm.fee_purchase_id = idUit(r.data, "purchase");
         if (!pm.fee_purchase_id) { await bewaarPm(); return mislukt({ onzeker: true }, "Kost overschrijving (geen id in antwoord)"); }
