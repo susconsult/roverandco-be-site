@@ -1,5 +1,12 @@
 [
  {
+  "slug": "distributieriem-tdi",
+  "titel": "De distributieriem van een Tdi",
+  "foto": "blog/distributieriem-tdi",
+  "rubriek": "Onderhoud",
+  "datum": "8 december 2026"
+ },
+ {
   "slug": "land-rover-discovery",
   "titel": "De Land Rover Discovery: van 1989 tot vandaag",
   "foto": "blog/land-rover-discovery",
@@ -19,12 +26,5 @@
   "foto": "blog/santana-spaanse-land-rover",
   "rubriek": "Geschiedenis",
   "datum": "27 november 2026"
- },
- {
-  "slug": "koelsysteem-klassieke-land-rover",
-  "titel": "Het koelsysteem van een klassieke Land Rover",
-  "foto": "blog/koelsysteem-klassieke-land-rover",
-  "rubriek": "Onderhoud",
-  "datum": "24 november 2026"
  }
 ]
