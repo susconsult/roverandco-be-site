@@ -107,7 +107,7 @@ function normaliseer(d) {
   if ((ev === 769 || ev === 768) && e.CommandId) {
     return { ...basis, id: (ev === 769 ? "o:" : "oc:") + String(e.CommandId).slice(0, 60), soort: ev === 769 ? "overschrijving" : "info",
       bedrag_cent: -Math.abs(cent(e.Amount)), omschrijving: ev === 769 ? "Overschrijving naar bank" : "Overschrijving aangevraagd",
-      iban: String(e.Iban || "").replace(/\s/g, "").slice(0, 40) };
+      iban: String(e.Iban || "").replace(/\s/g, "").slice(0, 40), pm: e.Fee ? JSON.stringify({ fee_cent: Math.abs(cent(e.Fee)) }) : null };
   }
   if (ev === 2054) {
     const id = String(e.WalletTransactionId || e.TransactionId || d?.MessageId || "").slice(0, 60);
@@ -126,9 +126,9 @@ export async function vivaOntvang(env, d) {
   if (m.munt !== "978") { status = "controle"; fout = "Geen euro (munt " + m.munt + ")."; }
   if (m.soort === "betaling" && m.status_viva && m.status_viva !== "F") { status = "controle"; fout = "Viva-status " + m.status_viva + " (niet afgerond)."; }
   const t = nu();
-  const r = await env.SHOP_DB.prepare(`INSERT OR IGNORE INTO viva_mutaties (id, event, soort, transactie, ordercode, bron, terminal, datum, bedrag_cent, omschrijving, iban, status, fout, ontvangen, bijgewerkt)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-    .bind(m.id, m.event, m.soort, m.transactie, m.ordercode, m.bron, m.terminal, m.datum, m.bedrag_cent, m.omschrijving || null, m.iban || null, status, fout, t, t).run();
+  const r = await env.SHOP_DB.prepare(`INSERT OR IGNORE INTO viva_mutaties (id, event, soort, transactie, ordercode, bron, terminal, datum, bedrag_cent, omschrijving, iban, status, fout, pm, ontvangen, bijgewerkt)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    .bind(m.id, m.event, m.soort, m.transactie, m.ordercode, m.bron, m.terminal, m.datum, m.bedrag_cent, m.omschrijving || null, m.iban || null, status, fout, m.pm || null, t, t).run();
   if (r.meta?.changes) await log(env, m.id, "viva", `Ontvangen: ${SOORTEN[m.soort]} ${eur(m.bedrag_cent)} (event ${m.event})`);
   return { bewaard: !!r.meta?.changes, id: m.id };
 }
@@ -280,6 +280,24 @@ export async function boekMutatie(env, rij, wie) {
       pm.transfer_id = idUit(r.data, "transfer") || "ok"; await bewaarPm();
       await log(env, rij.id, wie, "Overboeking Viva → KBC aangemaakt");
     }
+    // Kost van de overschrijving (Viva rekent per overschrijving naar IBAN een kost aan, bv. € 0,25).
+    const fee = Number(pm.fee_cent || 0);
+    if (fee > 0 && fee <= 500) {
+      if (!pm.fee_purchase_id) {
+        const r = await pmVraag(env, "purchases.json", { supplier: { type_id: c.leverancier_type ?? "0", name: c.leverancier_naam },
+          purchase: { date: datum, amount_at_0: bedragTekst(fee), cost_category_id: c.kost_cat, description: "Overboeking naar IBAN kosten" } });
+        if (!r.ok) return mislukt(r, "Kost overschrijving aanmaken");
+        pm.fee_purchase_id = idUit(r.data, "purchase");
+        if (!pm.fee_purchase_id) { await bewaarPm(); return mislukt({ onzeker: true }, "Kost overschrijving (geen id in antwoord)"); }
+        await bewaarPm(); await log(env, rij.id, wie, `Kost overschrijving ${eur(fee)} aangemaakt in Penningmeester (id ${pm.fee_purchase_id})`);
+      }
+      if (!pm.fee_ft_id) {
+        const r = await pmVraag(env, "financial_transactions.json", { financial_transaction: { purchase_id: pm.fee_purchase_id, date: datum, storage_id: c.viva_id, amount: bedragTekst(fee) } });
+        if (!r.ok) return mislukt(r, "Kost overschrijving betalen");
+        pm.fee_ft_id = idUit(r.data, "financial_transaction") || "ok"; await bewaarPm();
+        await log(env, rij.id, wie, "Kost overschrijving betaald vanaf de Viva-rekening");
+      }
+    } else if (fee > 500) await log(env, rij.id, wie, `Kost overschrijving ${eur(fee)} lijkt te hoog: niet geboekt, manueel nakijken`);
   } else {
     return { ok: false, fout: "Deze soort wordt niet automatisch geboekt." };
   }
