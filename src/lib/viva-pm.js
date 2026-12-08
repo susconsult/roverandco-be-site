@@ -294,10 +294,15 @@ export async function vivaCron(env) {
   await vivaTabellen(env);
   const c = await vivaConfig(env);
   if (c.modus !== "automatisch" || ontbreekt(env, c).length) return;
-  const { results = [] } = await env.SHOP_DB.prepare("SELECT * FROM viva_mutaties WHERE status = 'nieuw' AND soort IN ('betaling','kost','overschrijving') ORDER BY datum LIMIT 20").all();
-  // Betalingen eerst, zodat kosten hun betaling vinden.
+  const { results = [] } = await env.SHOP_DB.prepare("SELECT * FROM viva_mutaties WHERE (status = 'nieuw' OR (status = 'fout' AND fout LIKE '%429%')) AND soort IN ('betaling','kost','overschrijving') ORDER BY datum LIMIT 8").all();
+  // Betalingen eerst, zodat kosten hun betaling vinden. Rustig na elkaar: Penningmeester weigert te veel verzoeken kort na elkaar (429)
+  // en een Worker mag maar een beperkt aantal verzoeken per keer doen. De rest volgt het volgende kwartier.
   results.sort((a, b) => (a.soort === "betaling" ? 0 : 1) - (b.soort === "betaling" ? 0 : 1));
-  for (const rij of results) await boekMutatie(env, rij, "automatisch").catch((e) => log(env, rij.id, "automatisch", "Fout: " + String(e?.message || e)));
+  for (const [i, rij] of results.entries()) {
+    if (i) await new Promise((r) => setTimeout(r, 8000));
+    const r = await boekMutatie(env, rij, "automatisch").catch((e) => { log(env, rij.id, "automatisch", "Fout: " + String(e?.message || e)); return { ok: false, fout: "" }; });
+    if (!r.ok && /429/.test(r.fout || "")) break;
+  }
 }
 
 /* ---------------- beheer: /beheer/viva ---------------- */
@@ -307,62 +312,47 @@ const ROLNAAM = { financien: "Financiën (zien en boeken)", bestuur: "Bestuur (a
 
 function badge(s) { const [t, k] = STATUS[s] || [s, ""]; return `<span class="badge ${k}">${esc(t)}</span>`; }
 
+// Logboek: droge lijst van wat de koppeling van Viva kreeg en wat ze in Penningmeester deed.
 async function overzicht(env, url, w) {
   const c = await vivaConfig(env);
   const mis = ontbreekt(env, c);
-  const tab = ["todo", "geboekt", "alles", "info"].includes(url.searchParams.get("tab")) ? url.searchParams.get("tab") : "todo";
-  const waar = { todo: "status IN ('nieuw','controle','fout')", geboekt: "status = 'geboekt'", alles: "soort != 'info'", info: "soort = 'info'" }[tab];
-  const { results: rijen = [] } = await env.SHOP_DB.prepare(`SELECT * FROM viva_mutaties WHERE ${waar} ORDER BY datum DESC LIMIT 300`).all();
-  const maand = dagBrussel().slice(0, 7);
-  const maandNaam = new Date().toLocaleDateString("nl-BE", { timeZone: "Europe/Brussels", month: "long" });
-  const som = await env.SHOP_DB.prepare(`SELECT
-      SUM(CASE WHEN soort='betaling' AND substr(datum,1,7)=? THEN bedrag_cent ELSE 0 END) ontv,
-      SUM(CASE WHEN soort='kost' AND substr(datum,1,7)=? THEN bedrag_cent ELSE 0 END) kost,
-      SUM(CASE WHEN soort='overschrijving' AND substr(datum,1,7)=? THEN bedrag_cent ELSE 0 END) kbc,
-      SUM(CASE WHEN status IN ('controle','fout') THEN 1 ELSE 0 END) let,
-      SUM(CASE WHEN status='nieuw' THEN 1 ELSE 0 END) open,
-      SUM(CASE WHEN soort IN ('betaling','kost','overschrijving','terugbetaling') THEN bedrag_cent ELSE 0 END) saldo,
-      MIN(datum) eerste
-    FROM viva_mutaties`).bind(maand, maand, maand).first();
+  const van = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get("van") || "") ? url.searchParams.get("van") : "";
+  const tot = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get("tot") || "") ? url.searchParams.get("tot") : "";
+  const zoek = String(url.searchParams.get("q") || "").trim().slice(0, 60);
+  const waar = [], args = [];
+  if (van) { waar.push("COALESCE(m.datum, l.tijd) >= ?"); args.push(van); }
+  if (tot) { waar.push("substr(COALESCE(m.datum, l.tijd), 1, 10) <= ?"); args.push(tot); }
+  if (zoek) {
+    const z = "%" + zoek.replace(/[%_]/g, "") + "%";
+    waar.push("(l.tekst LIKE ? OR m.nummer LIKE ? OR m.transactie LIKE ? OR m.omschrijving LIKE ? OR printf('%.2f', m.bedrag_cent / 100.0) LIKE ? OR replace(printf('%.2f', m.bedrag_cent / 100.0), '.', ',') LIKE ?)");
+    args.push(z, z, z, z, z, z);
+  }
+  const { results: rijen = [] } = await env.SHOP_DB.prepare(`SELECT l.tijd, l.wie, l.tekst, m.id, m.soort, m.datum, m.bedrag_cent, m.nummer, m.status
+    FROM viva_log l LEFT JOIN viva_mutaties m ON m.id = l.mutatie ${waar.length ? "WHERE " + waar.join(" AND ") : ""} ORDER BY l.id DESC LIMIT 500`).bind(...args).all();
 
-  const alarm = [];
-  if (mis.length) alarm.push(`<b>Boeken kan nog niet.</b> Ontbreekt: ${esc(mis.join(", "))}.${w.rol === "admin" ? ` <a href="/beheer/viva/instellingen">Naar instellingen</a>` : ""}`);
-  if (c.modus === "uit") alarm.push("<b>Modus uit</b>: meldingen worden bewaard, er wordt niets geboekt.");
-  const modusTekst = { uit: "Uit (alleen bewaren)", voorstel: "Voorstel (boeken met de knop)", automatisch: "Automatisch (elk kwartier)" }[c.modus];
+  const melding = [];
+  if (mis.length) melding.push(`Boeken staat stil, er ontbreekt: ${esc(mis.join(", "))}.`);
+  if (c.modus !== "automatisch") melding.push(`Modus: ${esc({ uit: "uit (alleen ontvangen, niets boeken)", voorstel: "voorstel (niet automatisch)" }[c.modus] || c.modus)}.`);
 
+  const gezien = new Set(); // knop alleen bij de nieuwste regel van een mutatie
   const lijnen = rijen.map((r) => {
-    const acties = KAN_BOEKEN(w.rol) ? [
-      ["nieuw", "fout"].includes(r.status) && ["betaling", "kost", "overschrijving"].includes(r.soort) ? `<button name="actie" value="boek">Boek</button>` : "",
-      ["nieuw", "controle", "fout"].includes(r.status) ? `<button name="actie" value="overslaan" class="knop licht" onclick="return confirm('Overslaan: deze mutatie wordt niet geboekt. Doorgaan?')">Overslaan</button>` : "",
-      ["controle", "overgeslagen"].includes(r.status) && r.soort !== "terugbetaling" ? `<button name="actie" value="terug" class="knop licht">Opnieuw boeken</button>` : "",
-    ].filter(Boolean).join(" ") : "";
-    return `<tr><td>${toon(r.datum)}</td><td class="mob">${esc(SOORTEN[r.soort] || r.soort)}</td>
-      <td><a href="/beheer/viva/m/${encodeURIComponent(r.id)}">${esc(r.omschrijving || (r.terminal ? "Kaartlezer " + r.terminal : SOORTEN[r.soort] || "Details"))}</a><small class="vv-soort"><br>${esc(SOORTEN[r.soort] || r.soort)}</small>${r.nummer ? `<br><small>${esc(r.nummer)}</small>` : ""}${r.fout ? `<br><small style="color:#791f1f">${esc(r.fout)}</small>` : ""}</td>
-      <td style="white-space:nowrap;${r.bedrag_cent < 0 ? "color:#791f1f" : ""}">${eur(r.bedrag_cent)}</td><td>${badge(r.status)}</td>
-      <td>${acties ? `<form method="post" action="/beheer/viva/actie" style="display:flex;gap:6px;flex-wrap:wrap"><input type="hidden" name="id" value="${esc(r.id)}">${acties}</form>` : ""}</td></tr>`;
+    const eerste = r.id && !gezien.has(r.id); if (r.id) gezien.add(r.id);
+    const knop = KAN_BOEKEN(w.rol) && eerste && ["fout", "controle"].includes(r.status) && r.soort !== "terugbetaling"
+      ? `<form method="post" action="/beheer/viva/actie" style="display:inline"><input type="hidden" name="id" value="${esc(r.id)}"><button name="actie" value="opnieuw" class="knop licht" style="padding:2px 8px;font-size:12px">Opnieuw proberen</button></form>` : "";
+    return `<tr><td>${toon(r.tijd)}</td><td>${r.id ? `<a href="/beheer/viva/m/${encodeURIComponent(r.id)}">${esc(SOORTEN[r.soort] || r.soort)}</a>` : "–"}</td><td>${r.datum ? toon(r.datum) : ""}</td><td style="text-align:right;white-space:nowrap">${r.id ? eur(r.bedrag_cent) : ""}</td><td>${esc(r.nummer || "")}</td><td>${esc(r.wie)}</td><td>${esc(r.tekst)} ${knop}</td></tr>`;
   }).join("");
 
-  const tabs = [["todo", "Te doen"], ["geboekt", "Geboekt"], ["alles", "Alles"], ["info", "Info"]]
-    .map(([k, l]) => `<a href="/beheer/viva?tab=${k}" class="${k === tab ? "aan" : ""}">${l}</a>`).join("");
-
-  return pagina("Viva → Penningmeester", `<!--aan:viva-->
-${alarm.map((a) => `<div class="kaart" style="border-left:4px solid #c9a227">${a}</div>`).join("")}
-<div class="tegels">
-  <div class="tegel"><small>Ontvangen via Viva in ${esc(maandNaam)}</small><b>${eur(som?.ontv)}</b></div>
-  <div class="tegel"><small>Viva-kosten in ${esc(maandNaam)}</small><b>${eur(som?.kost)}</b></div>
-  <div class="tegel"><small>Naar KBC in ${esc(maandNaam)}</small><b>${eur(som?.kbc)}</b></div>
-  <div class="tegel ${som?.let ? "let" : "ok"}"><small>Te controleren</small><b>${som?.let || 0}</b><span>${som?.open || 0} nog te boeken</span></div>
-</div>
-<p style="color:var(--m);margin-top:-8px">Modus: <b>${esc(modusTekst)}</b>. Saldo volgens deze lijst: <b>${eur(som?.saldo)}</b>${som?.eerste ? ` (sinds ${esc(toon(som.eerste))}; wat daarvoor gebeurde staat hier niet)` : ""}.</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between">
-<nav class="tabs">${tabs}</nav>
-<div style="display:flex;gap:8px;flex-wrap:wrap">
-${KAN_BOEKEN(w.rol) && !mis.length && c.modus !== "uit" ? `<form method="post" action="/beheer/viva/actie"><button name="actie" value="alles" onclick="return confirm('Alle mutaties met status Te boeken nu in Penningmeester zetten?')">Boek alles wat klaarstaat</button></form>` : ""}
-<a class="knop licht" href="/beheer/viva/log.csv">Logboek downloaden</a>
-${w.rol === "admin" ? `<a class="knop licht" href="/beheer/viva/instellingen">Instellingen</a>` : ""}
-</div></div>
-<style>.vv-tabel{overflow-x:auto}.vv-soort{display:none}@media(max-width:700px){.vv-soort{display:inline;color:var(--m)}.vv-tabel td,.vv-tabel th{padding:8px 6px;font-size:14px}.vv-tabel button{padding:6px 10px;font-size:13px}}</style>
-${rijen.length ? `<div class="vv-tabel"><table><thead><tr><th>Datum</th><th class="mob">Soort</th><th>Omschrijving</th><th>Bedrag</th><th>Status</th><th></th></tr></thead><tbody>${lijnen}</tbody></table></div>` : `<div class="leeg kaart">Niets in deze lijst.</div>`}`, w.email, w.rol);
+  return pagina("Viva → Penningmeester: logboek", `<!--aan:viva-->
+${melding.length ? `<p style="color:#791f1f">${melding.join(" ")}</p>` : ""}
+<form method="get" action="/beheer/viva" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:12px">
+<label>Van<br><input type="date" name="van" value="${esc(van)}"></label>
+<label>Tot<br><input type="date" name="tot" value="${esc(tot)}"></label>
+<label>Zoeken<br><input type="search" name="q" value="${esc(zoek)}" placeholder="bedrag, bestelnummer, tekst"></label>
+<button class="knop licht">Filter</button>${van || tot || zoek ? ` <a href="/beheer/viva">Wis filter</a>` : ""}
+<span style="margin-left:auto;display:flex;gap:12px"><a href="/beheer/viva/log.csv">Logboek downloaden</a>${w.rol === "admin" ? `<a href="/beheer/viva/instellingen">Instellingen</a>` : ""}</span>
+</form>
+<style>@media(max-width:700px){.vlog thead{display:none}.vlog tr{display:block;padding:10px 4px;border-bottom:1px solid #e5e0d6}.vlog td{display:inline;padding:0 8px 0 0;border:0;font-size:14px}.vlog td:last-child{display:block;margin-top:4px}.vlog td:nth-child(3)::before{content:"betaling ";color:#777}}</style>
+${rijen.length ? `<div style="overflow-x:auto"><table class="vlog" style="font-size:14px"><thead><tr><th>Tijd</th><th>Wat</th><th>Datum betaling</th><th>Bedrag</th><th>Ons nummer</th><th>Door</th><th>Gebeurd</th></tr></thead><tbody>${lijnen}</tbody></table></div>${rijen.length === 500 ? "<p><small>Eerste 500 regels. Gebruik de filter of download het logboek.</small></p>" : ""}` : "<p>Geen regels.</p>"}`, w.email, w.rol);
 }
 
 async function detail(env, id, w) {
@@ -448,15 +438,14 @@ export async function beheerViva(request, env, url, w) {
     if (!KAN_BOEKEN(w.rol)) return html("Je mag alleen kijken.", 403);
     const f = await request.formData();
     const actie = String(f.get("actie") || "");
-    if (actie === "alles") {
-      const { results = [] } = await env.SHOP_DB.prepare("SELECT * FROM viva_mutaties WHERE status = 'nieuw' AND soort IN ('betaling','kost','overschrijving') ORDER BY datum LIMIT 40").all();
-      results.sort((a, b) => (a.soort === "betaling" ? 0 : 1) - (b.soort === "betaling" ? 0 : 1));
-      for (const r of results) await boekMutatie(env, r, w.email).catch((e) => log(env, r.id, w.email, "Fout: " + String(e?.message || e)));
-      return naar("/beheer/viva");
-    }
     const rij = await env.SHOP_DB.prepare("SELECT * FROM viva_mutaties WHERE id = ?").bind(String(f.get("id") || "")).first();
     if (!rij) return naar("/beheer/viva");
-    if (actie === "boek") {
+    if (actie === "opnieuw" && ["fout", "controle"].includes(rij.status) && rij.soort !== "terugbetaling") {
+      await zet(env, rij, { status: "nieuw", fout: null });
+      await log(env, rij.id, w.email, "Opnieuw proberen gevraagd");
+      const r = await boekMutatie(env, rij, w.email).catch((e) => ({ ok: false, fout: String(e?.message || e) }));
+      if (!r.ok) await log(env, rij.id, w.email, "Opnieuw mislukt: " + r.fout);
+    } else if (actie === "boek") {
       const c = await vivaConfig(env);
       if (c.modus === "uit") return naar("/beheer/viva");
       const r = await boekMutatie(env, rij, w.email).catch((e) => ({ ok: false, fout: String(e?.message || e) }));
