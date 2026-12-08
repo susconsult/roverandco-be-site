@@ -141,7 +141,7 @@ async function shopPagina(env, request) {
 
 async function productPagina(env, request, slug) {
   const p = await product(env, slug);
-  if (!p || !p.zichtbaar) return null;
+  if (!p) return null; // verborgen: niet in de shop, wel via de link (noindex)
   const opts = (p.opties || []).map((o) => {
     const waarden = (o.waarden || []).filter((v) => !v.uit);
     if (!waarden.length) return "";
@@ -155,7 +155,7 @@ async function productPagina(env, request, slug) {
   const thumbs = fotos.map((f, i) => `<button type="button" data-src="${e(f.groot)}" aria-label="Foto ${i + 1}" aria-current="${i === 0}"><img src="${e(f.klein)}" alt="" loading="lazy"></button>`).join("");
   const tekst = String(p.omschrijving || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
   return pagina(env, request, {
-    titel: p.naam, pad: `/shop/${p.slug}`, desc: tekst.slice(0, 155),
+    titel: p.naam, pad: `/shop/${p.slug}`, desc: tekst.slice(0, 155), noindex: !p.zichtbaar,
     inhoud: banner("Shop", p.naam, [p.categorie, eur(p.prijs)].filter(Boolean).join(" · "), "5577", "", null, false, [["Shop", "/shop"], [p.naam]]) + `<section class="pdp-sec"><div class="wrap pdp"><div><div class="pdp-main"><img id="pdp-main" src="${e(fotos[0].groot)}" alt="${e(p.naam)}" fetchpriority="high"></div><div class="thumbs">${thumbs}</div></div>
   <div><div class="price" id="prijs">${eur(p.prijs)}</div>
     <form id="product-form" data-id="${e(p.slug)}" data-naam="${e(p.naam)}" data-prijs="${Number(p.prijs) || 0}" novalidate>${opts}
