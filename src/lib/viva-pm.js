@@ -65,7 +65,7 @@ const log = (env, mutatie, wie, tekst) => env.SHOP_DB.prepare("INSERT INTO viva_
 const STANDAARD = {
   modus: "voorstel", // uit | voorstel | automatisch
   viva_id: "", kbc_id: "", kbc_iban: "",
-  cat_webshop: "", cat_inschrijving: "", cat_terminal: "", kost_cat: "",
+  cat_webshop: "", cat_inschrijving: "", cat_terminal: "", cat_gift: "33675", kost_cat: "",
   klant_naam: "Viva Payments", leverancier_naam: "Viva Payments", leverancier_type: "0", btw: "0",
 };
 export async function vivaConfig(env) {
@@ -189,8 +189,11 @@ async function zet(env, rij, velden) {
 
 // Welk kanaal: webshop, inschrijving of terminal (kaartlezer / andere bron).
 async function kanaal(env, rij) {
-  const r = rij.transactie ? await env.SHOP_DB.prepare("SELECT nummer, soort, activiteit FROM registraties WHERE transactie = ?").bind(rij.transactie).first().catch(() => null) : null;
+  // Herstelde oude betalingen hebben alleen het begin van het Viva-nummer: dan zoeken we op dat begin.
+  const kort = rij.transactie && rij.transactie.length < 36;
+  const r = rij.transactie ? await env.SHOP_DB.prepare(kort ? "SELECT nummer, soort, activiteit FROM registraties WHERE transactie LIKE ? || '%'" : "SELECT nummer, soort, activiteit FROM registraties WHERE transactie = ?").bind(rij.transactie).first().catch(() => null) : null;
   if (r) return { kanaal: r.soort === "bestelling" ? "webshop" : "inschrijving", nummer: r.nummer, activiteit: r.activiteit };
+  if (rij.nummer) return { kanaal: /^RI-/.test(rij.nummer) ? "inschrijving" : "webshop", nummer: rij.nummer };
   if (rij.bron && env.VIVA_SOURCE_CODE && rij.bron === String(env.VIVA_SOURCE_CODE)) return { kanaal: "webshop-onbekend" };
   return { kanaal: "terminal" };
 }
@@ -225,8 +228,9 @@ export async function boekMutatie(env, rij, wie) {
     }
     const k = await kanaal(env, rij);
     if (k.nummer && rij.nummer !== k.nummer) await zet(env, rij, { nummer: k.nummer });
-    const cat = k.kanaal === "webshop" ? c.cat_webshop : k.kanaal === "inschrijving" ? c.cat_inschrijving : c.cat_terminal;
-    const omschr = `Viva ${k.kanaal}${k.nummer ? " " + k.nummer : ""}${k.activiteit ? " (" + k.activiteit + ")" : ""}${rij.terminal ? " terminal " + rij.terminal : ""} · ${rij.transactie.slice(0, 8)}`;
+    const test = /\(test\)/i.test(rij.omschrijving || "");
+    const cat = test ? c.cat_gift : k.kanaal === "webshop" ? c.cat_webshop : k.kanaal === "inschrijving" ? c.cat_inschrijving : c.cat_terminal;
+    const omschr = test ? `Testbetaling Pieter (gift, niet teruggevraagd)${k.nummer ? " " + k.nummer : ""} · ${rij.transactie.slice(0, 8)}` : `Viva ${k.kanaal}${k.nummer ? " " + k.nummer : ""}${k.activiteit ? " (" + k.activiteit + ")" : ""}${rij.terminal ? " terminal " + rij.terminal : ""} · ${rij.transactie.slice(0, 8)}`;
     if (!pm.sale_id) {
       const r = await pmVraag(env, "sales.json", { client: { type_id: 0, name: c.klant_naam },
         sale: { date: datum, ["amount_at_" + (c.btw || "0")]: bedragTekst(rij.bedrag_cent), sales_category_id: cat || undefined, description: omschr } });
