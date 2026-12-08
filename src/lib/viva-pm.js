@@ -191,8 +191,8 @@ async function zet(env, rij, velden) {
 async function kanaal(env, rij) {
   // Herstelde oude betalingen hebben alleen het begin van het Viva-nummer: dan zoeken we op dat begin.
   const kort = rij.transactie && rij.transactie.length < 36;
-  const r = rij.transactie ? await env.SHOP_DB.prepare(kort ? "SELECT nummer, soort, activiteit FROM registraties WHERE transactie LIKE ? || '%'" : "SELECT nummer, soort, activiteit FROM registraties WHERE transactie = ?").bind(rij.transactie).first().catch(() => null) : null;
-  if (r) return { kanaal: r.soort === "bestelling" ? "webshop" : "inschrijving", nummer: r.nummer, activiteit: r.activiteit };
+  const r = rij.transactie ? await env.SHOP_DB.prepare(kort ? "SELECT nummer, soort, activiteit, naam FROM registraties WHERE transactie LIKE ? || '%'" : "SELECT nummer, soort, activiteit, naam FROM registraties WHERE transactie = ?").bind(rij.transactie).first().catch(() => null) : null;
+  if (r) return { kanaal: r.soort === "bestelling" ? "webshop" : "inschrijving", nummer: r.nummer, activiteit: r.activiteit, naam: (r.naam || "").trim().slice(0, 60) };
   if (rij.nummer) return { kanaal: /^RI-/.test(rij.nummer) ? "inschrijving" : "webshop", nummer: rij.nummer };
   if (rij.bron && env.VIVA_SOURCE_CODE && rij.bron === String(env.VIVA_SOURCE_CODE)) return { kanaal: "webshop-onbekend" };
   return { kanaal: "terminal" };
@@ -230,7 +230,7 @@ export async function boekMutatie(env, rij, wie) {
     if (k.nummer && rij.nummer !== k.nummer) await zet(env, rij, { nummer: k.nummer });
     const test = /\(test\)/i.test(rij.omschrijving || "");
     const cat = test ? c.cat_gift : k.kanaal === "webshop" ? c.cat_webshop : k.kanaal === "inschrijving" ? c.cat_inschrijving : c.cat_terminal;
-    const omschr = test ? `Testbetaling Pieter (gift, niet teruggevraagd)${k.nummer ? " " + k.nummer : ""} · ${rij.transactie.slice(0, 8)}` : `Viva ${k.kanaal}${k.nummer ? " " + k.nummer : ""}${k.activiteit ? " (" + k.activiteit + ")" : ""}${rij.terminal ? " terminal " + rij.terminal : ""} · ${rij.transactie.slice(0, 8)}`;
+    const omschr = test ? `Testbetaling Pieter (gift, niet teruggevraagd)${k.nummer ? " " + k.nummer : ""} · ${rij.transactie.slice(0, 8)}` : `Viva ${k.kanaal}${k.nummer ? " " + k.nummer : ""}${k.activiteit ? " (" + k.activiteit + ")" : ""}${k.naam ? " – " + k.naam : ""}${rij.terminal ? " terminal " + rij.terminal : ""} · ${rij.transactie.slice(0, 8)}`;
     if (!pm.sale_id) {
       const r = await pmVraag(env, "sales.json", { client: { type_id: 0, name: c.klant_naam },
         sale: { date: datum, ["amount_at_" + (c.btw || "0")]: bedragTekst(rij.bedrag_cent), sales_category_id: cat || undefined, description: omschr } });
@@ -357,7 +357,7 @@ async function overzicht(env, url, w) {
     const eerste = r.id && !gezien.has(r.id); if (r.id) gezien.add(r.id);
     const knop = KAN_BOEKEN(w.rol) && eerste && ["fout", "controle"].includes(r.status) && r.soort !== "terugbetaling"
       ? `<form method="post" action="/beheer/viva/actie" style="display:inline"><input type="hidden" name="id" value="${esc(r.id)}"><button name="actie" value="opnieuw" class="knop licht" style="padding:2px 8px;font-size:12px">Opnieuw proberen</button></form>` : "";
-    return `<tr><td>${toon(r.tijd)}</td><td>${r.id ? `<a href="/beheer/viva/m/${encodeURIComponent(r.id)}">${esc(SOORTEN[r.soort] || r.soort)}</a>` : "–"}</td><td>${r.datum ? toon(r.datum) : ""}</td><td style="text-align:right;white-space:nowrap">${r.id ? eur(r.bedrag_cent) : ""}</td><td>${esc(r.nummer || "")}</td><td>${esc(r.wie)}</td><td>${esc(r.tekst)} ${knop}</td></tr>`;
+    return `<tr><td>${toon(r.tijd)}</td><td>${r.id ? `<a href="/beheer/viva/m/${encodeURIComponent(r.id)}">${esc(SOORTEN[r.soort] || r.soort)}</a>` : "–"}</td><td>${r.datum ? toon(r.datum) : ""}</td><td style="text-align:right;white-space:nowrap">${r.id ? eur(r.bedrag_cent) : ""}</td><td>${esc(r.nummer || "")}</td><td>${esc(r.tekst)} ${knop}</td></tr>`;
   }).join("");
 
   return pagina("Viva → Penningmeester: logboek", `<!--aan:viva-->
@@ -370,7 +370,7 @@ ${melding.length ? `<p style="color:#791f1f">${melding.join(" ")}</p>` : ""}
 <span style="margin-left:auto;display:flex;gap:12px"><a href="/beheer/viva/log.csv">Logboek downloaden</a>${w.rol === "admin" ? `<a href="/beheer/viva/instellingen">Instellingen</a>` : ""}</span>
 </form>
 <style>@media(max-width:700px){.vlog thead{display:none}.vlog tr{display:block;padding:10px 4px;border-bottom:1px solid #e5e0d6}.vlog td{display:inline;padding:0 8px 0 0;border:0;font-size:14px}.vlog td:last-child{display:block;margin-top:4px}.vlog td:nth-child(3)::before{content:"betaling ";color:#777}}</style>
-${rijen.length ? `<div style="overflow-x:auto"><table class="vlog" style="font-size:14px"><thead><tr><th>Tijd</th><th>Wat</th><th>Datum betaling</th><th>Bedrag</th><th>Ons nummer</th><th>Door</th><th>Gebeurd</th></tr></thead><tbody>${lijnen}</tbody></table></div>${rijen.length === 500 ? "<p><small>Eerste 500 regels. Gebruik de filter of download het logboek.</small></p>" : ""}` : "<p>Geen regels.</p>"}`, w.email, w.rol);
+${rijen.length ? `<div style="overflow-x:auto"><table class="vlog" style="font-size:14px"><thead><tr><th>Tijd</th><th>Wat</th><th>Datum betaling</th><th>Bedrag</th><th>Ons nummer</th><th>Gebeurd</th></tr></thead><tbody>${lijnen}</tbody></table></div>${rijen.length === 500 ? "<p><small>Eerste 500 regels. Gebruik de filter of download het logboek.</small></p>" : ""}` : "<p>Geen regels.</p>"}`, w.email, w.rol);
 }
 
 async function detail(env, id, w) {
@@ -387,15 +387,15 @@ async function detail(env, id, w) {
 ${r.nummer ? `<dt>Ons nummer</dt><dd>${w.rol === "admin" ? `<a href="/beheer/r/${esc(r.nummer)}">${esc(r.nummer)}</a>` : esc(r.nummer)}</dd>` : ""}
 <dt>Penningmeester</dt><dd>${Object.keys(pm).length ? esc(Object.entries(pm).map(([k, v]) => `${k}: ${v}`).join(" · ")) : "nog niets"}</dd>
 </dl></div>
-<div class="kaart"><h2>Logboek</h2>${l.length ? `<table><tbody>${l.map((x) => `<tr><td style="white-space:nowrap">${toon(x.tijd)}</td><td>${esc(x.wie)}</td><td>${esc(x.tekst)}</td></tr>`).join("")}</tbody></table>` : "<p>Leeg.</p>"}</div>`, w.email, w.rol);
+<div class="kaart"><h2>Logboek</h2>${l.length ? `<table><tbody>${l.map((x) => `<tr><td style="white-space:nowrap">${toon(x.tijd)}</td><td>${esc(x.tekst)}</td></tr>`).join("")}</tbody></table>` : "<p>Leeg.</p>"}</div>`, w.email, w.rol);
 }
 
 async function logCsv(env) {
   const { results = [] } = await env.SHOP_DB.prepare(`SELECT l.tijd, l.wie, l.tekst, m.id, m.soort, m.datum, m.bedrag_cent, m.status, m.nummer
     FROM viva_log l LEFT JOIN viva_mutaties m ON m.id = l.mutatie ORDER BY l.id DESC LIMIT 20000`).all();
   const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const regels = [["tijd", "wie", "wat", "mutatie", "soort", "datum mutatie", "bedrag", "status nu", "ons nummer"].join(";"),
-    ...results.map((r) => [toon(r.tijd), r.wie, r.tekst, r.id, SOORTEN[r.soort] || r.soort, toon(r.datum), (Number(r.bedrag_cent || 0) / 100).toFixed(2).replace(".", ","), r.status, r.nummer].map(q).join(";"))];
+  const regels = [["tijd", "wat", "mutatie", "soort", "datum mutatie", "bedrag", "status nu", "ons nummer"].join(";"),
+    ...results.map((r) => [toon(r.tijd), r.tekst, r.id, SOORTEN[r.soort] || r.soort, toon(r.datum), (Number(r.bedrag_cent || 0) / 100).toFixed(2).replace(".", ","), r.status, r.nummer].map(q).join(";"))];
   return new Response("﻿" + regels.join("\r\n"), { headers: { "content-type": "text/csv; charset=utf-8", "cache-control": "no-store",
     "content-disposition": `attachment; filename="viva-penningmeester-logboek-${dagBrussel()}.csv"` } });
 }
