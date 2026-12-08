@@ -66,7 +66,7 @@ const STANDAARD = {
   modus: "voorstel", // uit | voorstel | automatisch
   viva_id: "", kbc_id: "", kbc_iban: "",
   cat_webshop: "", cat_inschrijving: "", cat_terminal: "", kost_cat: "",
-  klant_naam: "Viva-betalingen", leverancier_naam: "Viva Wallet", leverancier_type: "2", btw: "0",
+  klant_naam: "Viva Payments", leverancier_naam: "Viva Payments", leverancier_type: "0", btw: "0",
 };
 export async function vivaConfig(env) {
   const r = await env.SHOP_DB.prepare("SELECT waarde FROM instellingen WHERE sleutel = 'viva_pm'").first().catch(() => null);
@@ -251,7 +251,7 @@ export async function boekMutatie(env, rij, wie) {
     }
     if (Math.abs(rij.bedrag_cent) > 2000) { const t = "Kost hoger dan € 20: manueel nakijken."; await zet(env, rij, { status: "controle", fout: t }); await log(env, rij.id, wie, t); return { ok: false, fout: t }; }
     if (!pm.purchase_id) {
-      const r = await pmVraag(env, "purchases.json", { supplier: { type_id: c.leverancier_type || 2, name: c.leverancier_naam },
+      const r = await pmVraag(env, "purchases.json", { supplier: { type_id: c.leverancier_type ?? "0", name: c.leverancier_naam },
         purchase: { date: datum, amount_at_0: bedragTekst(rij.bedrag_cent), cost_category_id: c.kost_cat, description: `Viva-commissie · ${rij.transactie.slice(0, 8)}` } });
       if (!r.ok) return mislukt(r, "Kost aanmaken");
       pm.purchase_id = idUit(r.data, "purchase");
@@ -418,7 +418,7 @@ ${["uit", "voorstel", "automatisch"].map((m) => `<label style="display:block;mar
 <dt>Categorie kaartlezer</dt><dd>${kies("cat_terminal", vcat, c.cat_terminal, "— geen —")}</dd>
 <dt>Kostencategorie Viva</dt><dd>${kies("kost_cat", kcat, c.kost_cat)}</dd>
 <dt>Naam klant op verkopen</dt><dd><input name="klant_naam" value="${esc(c.klant_naam)}"></dd>
-<dt>Leverancier kosten</dt><dd><input name="leverancier_naam" value="${esc(c.leverancier_naam)}"> <select name="leverancier_type">${[["1", "Belgisch bedrijf"], ["2", "Bedrijf in ander EU-land"], ["3", "Buiten de EU"]].map(([v, l]) => `<option value="${v}" ${String(c.leverancier_type) === v ? "selected" : ""}>${l}</option>`).join("")}</select></dd>
+<dt>Leverancier kosten</dt><dd><input name="leverancier_naam" value="${esc(c.leverancier_naam)}"> <select name="leverancier_type">${[["0", "Particulier / zonder btw-nummer"], ["1", "Belgisch bedrijf"], ["2", "Bedrijf in ander EU-land"], ["3", "Buiten de EU"]].map(([v, l]) => `<option value="${v}" ${String(c.leverancier_type) === v ? "selected" : ""}>${l}</option>`).join("")}</select></dd>
 <dt>Btw op verkopen</dt><dd><select name="btw">${["0", "6", "12", "21"].map((v) => `<option value="${v}" ${String(c.btw) === v ? "selected" : ""}>${v} %</option>`).join("")}</select></dd>
 </dl></div>
 <button>Bewaren</button></form>
@@ -477,7 +477,7 @@ export async function beheerViva(request, env, url, w) {
       viva_id: s("viva_id", 20), kbc_id: s("kbc_id", 20), kbc_iban: s("kbc_iban", 40).replace(/\s/g, "").toUpperCase(),
       cat_webshop: s("cat_webshop", 20), cat_inschrijving: s("cat_inschrijving", 20), cat_terminal: s("cat_terminal", 20), kost_cat: s("kost_cat", 20),
       klant_naam: s("klant_naam") || STANDAARD.klant_naam, leverancier_naam: s("leverancier_naam") || STANDAARD.leverancier_naam,
-      leverancier_type: ["1", "2", "3"].includes(s("leverancier_type")) ? s("leverancier_type") : "2", btw: ["0", "6", "12", "21"].includes(s("btw")) ? s("btw") : "0" };
+      leverancier_type: ["0", "1", "2", "3"].includes(s("leverancier_type")) ? s("leverancier_type") : "0", btw: ["0", "6", "12", "21"].includes(s("btw")) ? s("btw") : "0" };
     await bewaarConfig(env, nieuw);
     await log(env, null, w.email, `Instellingen bewaard (modus ${nieuw.modus})`);
     return instellingenPagina(env, w, "Bewaard.");
