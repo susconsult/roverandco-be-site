@@ -13,6 +13,7 @@ import { beheerMaandmail } from "./maandmail.js";
 import { zetOnderhoud } from "./onderhoud.js";
 import { beheerLeden, hoofdTabs, thuis } from "./beheer-leden.js";
 import { naarWolf, wolfInfo, zetWolf } from "./wolf.js";
+import { beheerViva, vivaTabellen } from "./viva-pm.js";
 
 const html = (body, status = 200, extra = {}) => new Response(body, {
   status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow", ...extra },
@@ -25,6 +26,14 @@ const datum = (iso) => iso ? new Date(iso).toLocaleString("nl-BE", { timeZone: "
 const COOKIE = "rc_beheer";
 const SESSIE_DAGEN = 30;
 const toegelaten = (env) => (env.BEHEER_EMAILS || "pieter@roverandco.be").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
+// Rol van een adres: "admin" (BEHEER_EMAILS) of een rol uit beheer_rollen (financien / bestuur, zie viva-pm.js). Anders null.
+async function rolVan(env, email) {
+  if (!email) return null;
+  if (toegelaten(env).includes(email)) return "admin";
+  await vivaTabellen(env).catch(() => {});
+  const r = await env.SHOP_DB.prepare("SELECT rol FROM beheer_rollen WHERE email = ?").bind(email).first().catch(() => null);
+  return r?.rol || null;
+}
 async function hash(s) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -38,8 +47,10 @@ async function wie(request, env) {
   const token = cookie(request, COOKIE);
   if (!token || !/^[a-f0-9]{64}$/.test(token)) return null;
   const r = await env.SHOP_DB.prepare("SELECT email, verloopt FROM beheer_sessies WHERE token_hash = ?").bind(await hash(token)).first();
-  if (!r || r.verloopt < Date.now() || !toegelaten(env).includes(r.email)) return null;
-  return { email: r.email };
+  if (!r || r.verloopt < Date.now()) return null;
+  const rol = await rolVan(env, r.email);
+  if (!rol) return null;
+  return { email: r.email, rol };
 }
 
 async function stuurCode(env, email, code) {
@@ -73,7 +84,7 @@ async function login(request, env, url) {
 
   if (!code) {
     // Stap 1: code sturen. Altijd hetzelfde antwoord, zodat niemand kan afleiden wie toegang heeft.
-    if (toegelaten(env).includes(email)) {
+    if (await rolVan(env, email)) {
       if (!env.RESEND_API_KEY) return loginPagina("email", { melding: "Mails versturen is nog niet ingesteld (RESEND_API_KEY ontbreekt)." });
       const recent = await env.SHOP_DB.prepare("SELECT COUNT(*) n FROM beheer_codes WHERE email = ? AND aangemaakt > ?").bind(email, nu - 15 * 60_000).first();
       if ((recent?.n || 0) < 3) {
@@ -167,8 +178,10 @@ const MENU = [
   ["Verkoop", [["bestelling", "Bestellingen", "/beheer?soort=bestelling", "zak", "bestellingen"], ["inschrijving", "Inschrijvingen", "/beheer?soort=inschrijving", "ticket", "inschrijvingen"], ["scan", "Scan (tickets)", "/scan", "ticket"]]],
   ["Community", [["leden", "Leden", "/beheer/leden", "leden", "leden"], ["meldingen", "Meldingen", "/beheer/meldingen", "vlag", "meldingen"], ["log", "Log", "/beheer/log", "lijst"], ["mails", "Mails", "/beheer/mails", "mail"], ["maandmail", "Maandmail", "/beheer/maandmail", "mail"]]],
   ["Aanbod", [["p", "Producten", "/beheer/producten", "shirt"], ["a", "Activiteiten", "/beheer/activiteiten", "kalender"], ["g", "Gids", "/beheer/gids", "pin", "gids"]]],
+  ["Financiën", [["viva", "Viva → Penningmeester", "/beheer/viva", "euro"]]],
 ];
 const I = {
+  euro: '<path d="M17 6.5A7 7 0 1 0 17 17.5"/><path d="M4 10h9M4 14h9"/>',
   pin: '<path d="M12 21s-6-5.4-6-11a6 6 0 0 1 12 0c0 5.6-6 11-6 11Z"/><circle cx="12" cy="10" r="2.2"/>',
   home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
   zak: '<path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
@@ -182,9 +195,10 @@ const I = {
 };
 export const icoon = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[n] || ""}</svg>`;
 
-export const pagina = (titel, inhoud, email) => {
+export const pagina = (titel, inhoud, email, rol = "admin") => {
   const aan = (inhoud.match(/<!--aan:([a-z]+)-->/) || [])[1] || "";
-  const menu = MENU.map(([groep, items]) => `${groep ? `<div class="zb-groep">${groep}</div>` : ""}${items.map(([k, label, href, ic, teller]) =>
+  // Wie geen beheerder is (rol financien/bestuur), ziet alleen de groep Financiën.
+  const menu = (rol === "admin" ? MENU : MENU.filter(([g]) => g === "Financiën")).map(([groep, items]) => `${groep ? `<div class="zb-groep">${groep}</div>` : ""}${items.map(([k, label, href, ic, teller]) =>
     `<a href="${href}" class="${k === aan ? "aan" : ""}">${icoon(ic)}<span>${label}</span>${teller ? `<b class="teller" data-teller="${teller}" hidden></b>` : ""}</a>`).join("")}`).join("");
   return html(`<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="robots" content="noindex,nofollow"><title>${esc(titel)} – Beheer Rover &amp; Co</title><link rel="icon" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><style>${STIJL}</style></head><body${email ? ' class="met-zb"' : ""}>
@@ -194,7 +208,7 @@ ${email ? `<aside class="zb"><a class="zb-logo" href="/beheer"><img src="/assets
 <div class="zb-voet"><a href="/" target="_blank" rel="noopener">Naar de site</a><small>${esc(email)}</small><a href="/beheer/uitloggen">Uitloggen</a></div></aside>`
   : `<header><a href="/beheer">Rover &amp; Co beheer</a></header>`}
 <main><h1 class="pag-titel">${esc(titel)}</h1>${inhoud}</main>
-${email ? `<script>fetch("/beheer/api/tellers",{credentials:"same-origin"}).then(function(r){return r.json()}).then(function(t){document.querySelectorAll("[data-teller]").forEach(function(b){var n=t[b.dataset.teller];if(n){b.textContent=n>99?"99+":n;b.hidden=false;if(b.dataset.teller==="meldingen")b.classList.add("rood")}})}).catch(function(){})</script>` : ""}
+${email && rol === "admin" ? `<script>fetch("/beheer/api/tellers",{credentials:"same-origin"}).then(function(r){return r.json()}).then(function(t){document.querySelectorAll("[data-teller]").forEach(function(b){var n=t[b.dataset.teller];if(n){b.textContent=n>99?"99+":n;b.hidden=false;if(b.dataset.teller==="meldingen")b.classList.add("rood")}})}).catch(function(){})</script>` : ""}
 </body></html>`);
 };
 
@@ -378,6 +392,14 @@ export async function beheer(request, env, url) {
     const origin = request.headers.get("origin");
     if (origin && origin !== url.origin) return html("Geweigerd.", 403);
   }
+  // Geen beheerder (rol financien/bestuur): alleen Viva → Penningmeester.
+  if (w.rol !== "admin") {
+    if (p === "/beheer" || p === "/beheer/") return new Response(null, { status: 303, headers: { location: "/beheer/viva", "cache-control": "no-store" } });
+    const vv = await beheerViva(request, env, url, w);
+    return vv || html("Je hebt hier geen toegang.", 403);
+  }
+  const vv = await beheerViva(request, env, url, w);
+  if (vv) return vv;
   if (p === "/beheer/onderhoud" && request.method === "POST") {
     const f = await request.formData();
     const aan = f.get("aan") === "aan";

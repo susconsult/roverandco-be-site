@@ -19,6 +19,7 @@
 //   RESEND_API_KEY (bevestigingsmail naar de klant vanaf noreply@roverandco.be)
 //   Optioneel: VIVA_OMGEVING = "demo" (anders live).
 // Zolang VIVA_CLIENT_ID / VIVA_CLIENT_SECRET / VIVA_SOURCE_CODE ontbreken: testmodus, er wordt niet betaald.
+import { vivaOntvang } from "./viva-pm.js";
 import { planner } from "./planner.js";
 import { kalender } from "./kalender.js";
 import { opslag } from "./opslag.js";
@@ -309,6 +310,7 @@ async function verwerkBetaling(env, transactieId) {
   const tr = await vivaTransactie(env, transactieId);
   if (tr.statusId !== "F") return { ok: false, status: tr.statusId, nummer: tr.ref };
   const a = await opslag(env, "betaald", { ordercode: tr.orderCode, transactie: transactieId, bedrag: tr.bedrag, ref: tr.ref, resend: !!env.RESEND_API_KEY });
+  if (a && a.fout === "niet gevonden") throw Object.assign(new Error("Geen bestelling van de site"), { geenOrder: true });
   if (!a || a.ok !== true) throw new Error("Sheet niet bijgewerkt");
   await stuurKlantmail(env, a.mail, siteVan(env, a));
   return { ok: true, nummer: a.nummer, soort: a.soort };
@@ -345,11 +347,19 @@ async function webhook(request, env) {
   if (request.method !== "POST") return json({ ok: false }, 405);
   let d;
   try { d = JSON.parse(await request.text()); } catch { return json({ ok: false }, 400); }
-  if (d.EventTypeId !== 1796) return json({ ok: true, genegeerd: true }); // alleen "Transaction Payment Created"
+  // 1. Eerst bewaren voor de boekhouding (viva-pm.js). Lukt dat niet: geen 200, Viva probeert later opnieuw.
+  try { await vivaOntvang(env, d); } catch (e) {
+    console.error("vivaOntvang", String(e?.message || e));
+    return json({ ok: false }, 500);
+  }
+  if (d.EventTypeId !== 1796) return json({ ok: true });
+  // 2. Betaling van een bestelling of inschrijving op de site afhandelen. Betalingen met de kaartlezer
+  //    horen bij geen bestelling: die zijn al bewaard en krijgen gewoon 200.
   try {
     await verwerkBetaling(env, d.EventData?.TransactionId);
     return json({ ok: true });
-  } catch {
+  } catch (e) {
+    if (e?.geenOrder) return json({ ok: true, geenOrder: true });
     return json({ ok: false }, 500); // Viva probeert later opnieuw
   }
 }

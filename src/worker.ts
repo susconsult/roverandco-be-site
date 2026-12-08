@@ -9,6 +9,7 @@ import { druppel, druppelMaandmail } from "./lib/beheer-versturen.js";
 import { maandmailCron, meting } from "./lib/maandmail.js";
 import { wolfOpvolging } from "./lib/wolf.js";
 import { mailsCron } from "./lib/beheer-mails.js";
+import { vivaCron } from "./lib/viva-pm.js";
 
 export default {
   async fetch(request: Request, env: any, ctx: any) {
@@ -53,6 +54,7 @@ export default {
     ctx.waitUntil(druppelMaandmail(env).catch((e: any) => console.log("maandmail", String(e))));
     ctx.waitUntil(maandmailCron(env).catch((e: any) => console.log("maandmailCron", String(e))));
     ctx.waitUntil(mailsCron(env).catch((e: any) => console.log("mailsCron", String(e))));
+    ctx.waitUntil(vivaCron(env).catch((e: any) => console.log("vivaCron", String(e))));
     ctx.waitUntil(wolfOpvolging(env).catch((e: any) => console.log("wolfOpvolging", String(e))));
   },
 };
