@@ -135,16 +135,22 @@ export async function vivaOntvang(env, d) {
 
 /* ---------------- Viva: betaling nakijken ---------------- */
 
-async function vivaBetaling(env, id) {
+const vivaApi = (env) => env.VIVA_OMGEVING === "demo" ? "https://demo-api.vivapayments.com" : "https://api.vivapayments.com";
+async function vivaToken(env, scope) {
   const demo = env.VIVA_OMGEVING === "demo";
   const tk = await fetch(demo ? "https://demo-accounts.vivapayments.com/connect/token" : "https://accounts.vivapayments.com/connect/token", {
     method: "POST", headers: { authorization: "Basic " + btoa(`${env.VIVA_CLIENT_ID}:${env.VIVA_CLIENT_SECRET}`), "content-type": "application/x-www-form-urlencoded" },
-    body: "grant_type=client_credentials", signal: AbortSignal.timeout(15000),
+    body: "grant_type=client_credentials" + (scope ? "&scope=" + encodeURIComponent(scope) : ""), signal: AbortSignal.timeout(15000),
   });
   const t = await tk.json().catch(() => null);
-  if (!tk.ok || !t?.access_token) throw new Error(`Viva-token mislukt (${tk.status})`);
-  const r = await fetch(`${demo ? "https://demo-api.vivapayments.com" : "https://api.vivapayments.com"}/checkout/v2/transactions/${id}`,
-    { headers: { authorization: `Bearer ${t.access_token}` }, signal: AbortSignal.timeout(15000) });
+  if (!tk.ok || !t?.access_token) throw new Error(`Viva-token mislukt (${tk.status}${t?.error ? " " + String(t.error).slice(0, 40) : ""})`);
+  return t.access_token;
+}
+
+async function vivaBetaling(env, id) {
+  const token = await vivaToken(env);
+  const r = await fetch(`${vivaApi(env)}/checkout/v2/transactions/${id}`,
+    { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(15000) });
   if (r.status === 404) return null;
   if (!r.ok) throw new Error(`Viva-transactie opvragen mislukt (${r.status})`);
   const d = await r.json();
@@ -252,7 +258,7 @@ export async function boekMutatie(env, rij, wie) {
   } else if (rij.soort === "kost") {
     // Alleen kosten van een betaling die we kennen (beschermt tegen valse meldingen).
     // Herstelde maandkosten (bron 'herstel') hebben geen bijhorende betaling.
-    const ouder = rij.bron === "herstel" ? true : await env.SHOP_DB.prepare("SELECT id FROM viva_mutaties WHERE id = ?").bind("b:" + rij.transactie).first();
+    const ouder = (rij.bron === "herstel" || rij.bron === "wallet") ? true : await env.SHOP_DB.prepare("SELECT id FROM viva_mutaties WHERE id = ?").bind("b:" + rij.transactie).first();
     if (!ouder) {
       const oud = Date.now() - new Date(rij.ontvangen).getTime() > 2 * 86400_000;
       if (oud) { const t = "Geen bijhorende betaling gevonden."; await zet(env, rij, { status: "controle", fout: t }); await log(env, rij.id, wie, t); }
@@ -261,7 +267,7 @@ export async function boekMutatie(env, rij, wie) {
     if (Math.abs(rij.bedrag_cent) > 2000) { const t = "Kost hoger dan € 20: manueel nakijken."; await zet(env, rij, { status: "controle", fout: t }); await log(env, rij.id, wie, t); return { ok: false, fout: t }; }
     if (!pm.purchase_id) {
       const r = await pmVraag(env, "purchases.json", { supplier: { type_id: c.leverancier_type ?? "0", name: c.leverancier_naam },
-        purchase: { date: datum, ...aankoopRegel(c, rij.bedrag_cent), description: rij.bron === "herstel" ? (rij.omschrijving || "Viva-kosten") : `Viva-commissie · ${rij.transactie.slice(0, 8)}` } });
+        purchase: { date: datum, ...aankoopRegel(c, rij.bedrag_cent), description: (rij.bron === "herstel" || rij.bron === "wallet") ? (rij.omschrijving || "Viva-kosten") : `Viva-commissie · ${rij.transactie.slice(0, 8)}` } });
       if (!r.ok) return mislukt(r, "Kost aanmaken");
       pm.purchase_id = idUit(r.data, "purchase");
       if (!pm.purchase_id) { await bewaarPm(); return mislukt({ onzeker: true }, "Kost aanmaken (geen id in antwoord)"); }
@@ -315,6 +321,7 @@ export async function boekMutatie(env, rij, wie) {
 export async function vivaCron(env) {
   if (!env.SHOP_DB) return;
   await vivaTabellen(env);
+  await walletCron(env).catch((e) => log(env, null, "dagelijks", "Viva-rekening: " + String(e?.message || e)));
   const c = await vivaConfig(env);
   if (c.modus !== "automatisch" || ontbreekt(env, c).length) return;
   const { results = [] } = await env.SHOP_DB.prepare("SELECT * FROM viva_mutaties WHERE (status = 'nieuw' OR (status = 'fout' AND fout LIKE '%429%')) AND soort IN ('betaling','kost','overschrijving') ORDER BY datum LIMIT 8").all();
@@ -326,6 +333,120 @@ export async function vivaCron(env) {
     const r = await boekMutatie(env, rij, "automatisch").catch((e) => { log(env, rij.id, "automatisch", "Fout: " + String(e?.message || e)); return { ok: false, fout: "" }; });
     if (!r.ok && /429/.test(r.fout || "")) break;
   }
+}
+
+/* ---------------- Viva-rekening: kosten zonder melding + saldocontrole ---------------- */
+// Viva stuurt geen webhook voor de maandelijkse factureringskosten (Extra User/Terminal Fee, In-Person Zero).
+// Daarom kijkt de koppeling elke ochtend de lijnen van de Viva-rekening na (Account API) en vergelijkt het saldo.
+// Eerste versie = proefmodus: ze bewaart en logt alles wat ze ziet, maar boekt pas lijnen van de soorten die in
+// de instellingen bij "Soorten factureringskosten" staan (type:subtype, bv. "6:30"). Zo zien we eerst wat Viva stuurt.
+
+let walletKlaar = false;
+async function walletTabel(env) {
+  if (walletKlaar) return;
+  await env.SHOP_DB.prepare(`CREATE TABLE IF NOT EXISTS viva_wallet (id TEXT PRIMARY KEY, datum TEXT NOT NULL, type_id TEXT, subtype_id TEXT,
+    bedrag_cent INTEGER NOT NULL, saldo_cent INTEGER, info TEXT, gezien TEXT NOT NULL)`).run();
+  walletKlaar = true;
+}
+const waarde = (o, ...k) => { for (const x of k) { if (o && o[x] != null) return o[x]; const y = x[0].toUpperCase() + x.slice(1); if (o && o[y] != null) return o[y]; } return null; };
+
+async function walletLijnen(env, token, van) {
+  const body = JSON.stringify({ DateFrom: van, DateTo: new Date().toISOString() });
+  const lijnen = [];
+  for (let page = 1; page <= 4; page++) {
+    const r = await fetch(`${vivaApi(env)}/dataservices/v1/accounttransactions/Search?PageSize=500&Page=${page}&OrderBy=Descending`,
+      { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json", accept: "application/json" }, body, signal: AbortSignal.timeout(20000) });
+    const t = await r.text();
+    if (!r.ok) throw new Error(`Viva-rekening opvragen mislukt (${r.status}) ${t.replace(/\s+/g, " ").slice(0, 160)}`);
+    let d = null; try { d = JSON.parse(t); } catch {}
+    const data = waarde(d, "data") || [];
+    lijnen.push(...data);
+    const pages = Number(waarde(d, "totalPages") || 1);
+    if (page >= pages || !data.length) break;
+  }
+  return lijnen;
+}
+
+export async function walletControle(env, wie = "systeem") {
+  await vivaTabellen(env); await walletTabel(env);
+  const c = await vivaConfig(env);
+  const status = { tijd: nu(), ok: false };
+  const bewaar = () => env.SHOP_DB.prepare("INSERT INTO instellingen (sleutel, waarde) VALUES ('viva_wallet_status', ?) ON CONFLICT(sleutel) DO UPDATE SET waarde = excluded.waarde").bind(JSON.stringify(status)).run();
+  try {
+    let token;
+    try { token = await vivaToken(env, "urn:viva:payments:biservices:publicapi"); }
+    catch { token = await vivaToken(env); }
+    // 1. Saldo bij Viva
+    const rw = await fetch(`${vivaApi(env)}/walletaccounts/v1/wallets`, { headers: { authorization: `Bearer ${token}`, accept: "application/json" }, signal: AbortSignal.timeout(15000) });
+    const wt = await rw.text();
+    if (!rw.ok) throw new Error(`Viva-saldo opvragen mislukt (${rw.status}) ${wt.replace(/\s+/g, " ").slice(0, 160)}`);
+    let wallets = []; try { wallets = JSON.parse(wt); } catch {}
+    if (!Array.isArray(wallets)) wallets = waarde(wallets, "data") || [];
+    const hoofd = wallets.find((x) => waarde(x, "isPrimary")) || wallets[0];
+    status.viva_cent = cent(waarde(hoofd, "available") ?? waarde(hoofd, "amount"));
+    status.wallet = String(waarde(hoofd, "walletId") ?? "");
+    // 2. Lijnen van de laatste 40 dagen
+    const van = new Date(Date.now() - 40 * 86400_000).toISOString();
+    const lijnen = await walletLijnen(env, token, van);
+    let nieuw = 0; const soorten = {};
+    for (const l of lijnen) {
+      const id = String(waarde(l, "accountTransactionId") || "").slice(0, 60);
+      if (!id) continue;
+      const tsub = `${waarde(l, "typeId") ?? "?"}:${waarde(l, "subTypeId") ?? "?"}`;
+      const bedrag = cent(waarde(l, "amount"));
+      soorten[tsub] = soorten[tsub] || { n: 0, cent: 0 }; soorten[tsub].n++; soorten[tsub].cent += bedrag;
+      const info = JSON.stringify({ omschrijving: String(waarde(l, "description", "merchantTrns", "notes") || "").slice(0, 120), valuta: waarde(l, "valueDate") });
+      const r = await env.SHOP_DB.prepare("INSERT OR IGNORE INTO viva_wallet (id, datum, type_id, subtype_id, bedrag_cent, saldo_cent, info, gezien) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+        .bind(id, String(waarde(l, "created") || nu()), String(waarde(l, "typeId") ?? ""), String(waarde(l, "subTypeId") ?? ""), bedrag, cent(waarde(l, "targetAvailable")), info, nu()).run();
+      if (r.meta?.changes) nieuw++;
+    }
+    status.lijnen = lijnen.length; status.soorten = soorten;
+    await log(env, null, wie, `Viva-rekening nagekeken: saldo ${eur(status.viva_cent)}, ${lijnen.length} lijnen (40 dagen), ${nieuw} nieuw. Soorten (type:subtype aantal som): ${Object.entries(soorten).map(([k, v]) => `${k} ${v.n}× ${eur(v.cent)}`).join(" · ") || "geen"}`);
+    // 3. Factureringskosten boeken (alleen de soorten uit de instellingen)
+    const kostSoorten = String(c.wallet_kost_types || "").split(/[,\s]+/).filter(Boolean);
+    if (kostSoorten.length) {
+      const { results: kosten = [] } = await env.SHOP_DB.prepare(`SELECT * FROM viva_wallet WHERE bedrag_cent < 0 AND (type_id || ':' || subtype_id) IN (${kostSoorten.map(() => "?").join(",")})`).bind(...kostSoorten).all();
+      for (const k of kosten) {
+        if (k.datum < (c.wallet_vanaf || "2026-12-09")) continue; // oudere kosten staan al (manueel) in Penningmeester
+        let om = ""; try { om = JSON.parse(k.info || "{}").omschrijving || ""; } catch {}
+        const t = nu();
+        const r = await env.SHOP_DB.prepare(`INSERT OR IGNORE INTO viva_mutaties (id, event, soort, transactie, bron, datum, bedrag_cent, omschrijving, status, ontvangen, bijgewerkt)
+          VALUES (?, 0, 'kost', ?, 'wallet', ?, ?, ?, 'nieuw', ?, ?)`).bind("f:" + k.id, k.id, k.datum, k.bedrag_cent, ("Viva " + (om || "factureringskosten")).slice(0, 80), t, t).run();
+        if (r.meta?.changes) await log(env, "f:" + k.id, wie, `Ontvangen: factureringskosten ${eur(k.bedrag_cent)} (Viva-rekening, ${k.type_id}:${k.subtype_id})`);
+      }
+    }
+    // 4. Saldo in Penningmeester vergelijken (als Penningmeester het saldo meegeeft)
+    if (env.PENNINGMEESTER_TOKEN && c.viva_id) {
+      const a = await pmVraag(env, "money_accounts.json");
+      const rek = lijstUit(a.data, "money_accounts").find((x) => String(x.id) === String(c.viva_id));
+      const s = rek ? waarde(rek, "balance", "saldo", "current_balance", "amount") : null;
+      if (s != null) {
+        status.pm_cent = cent(s); status.verschil_cent = status.viva_cent - status.pm_cent;
+        await log(env, null, wie, status.verschil_cent ? `VERSCHIL Viva ${eur(status.viva_cent)} ↔ Penningmeester ${eur(status.pm_cent)}: ${eur(status.verschil_cent)}` : `Saldo klopt: Viva = Penningmeester = ${eur(status.viva_cent)}`);
+      } else {
+        status.pm_velden = rek ? Object.keys(rek).slice(0, 20).join(",") : "rekening niet gevonden";
+        await log(env, null, wie, `Saldo in Penningmeester niet beschikbaar via de API (velden: ${status.pm_velden})`);
+      }
+    }
+    status.ok = true;
+  } catch (e) {
+    status.fout = String(e?.message || e).slice(0, 300);
+    await log(env, null, wie, "Viva-rekening nakijken mislukt: " + status.fout);
+  }
+  await bewaar();
+  return status;
+}
+
+// Eén keer per dag, vanaf 06:00 (Brussel).
+export async function walletCron(env) {
+  if (!env.SHOP_DB) return;
+  const uur = Number(new Date().toLocaleString("en-GB", { timeZone: "Europe/Brussels", hour: "2-digit", hour12: false }));
+  if (uur < 6) return;
+  const dag = dagBrussel();
+  const r = await env.SHOP_DB.prepare("SELECT waarde FROM instellingen WHERE sleutel = 'viva_wallet_dag'").first().catch(() => null);
+  if (r?.waarde === dag) return;
+  await env.SHOP_DB.prepare("INSERT INTO instellingen (sleutel, waarde) VALUES ('viva_wallet_dag', ?) ON CONFLICT(sleutel) DO UPDATE SET waarde = excluded.waarde").bind(dag).run();
+  await walletControle(env, "dagelijks");
 }
 
 /* ---------------- beheer: /beheer/viva ---------------- */
@@ -354,6 +475,10 @@ async function overzicht(env, url, w) {
     FROM viva_log l LEFT JOIN viva_mutaties m ON m.id = l.mutatie ${waar.length ? "WHERE " + waar.join(" AND ") : ""} ORDER BY l.id DESC LIMIT 500`).bind(...args).all();
 
   const melding = [];
+  const ws = await env.SHOP_DB.prepare("SELECT waarde FROM instellingen WHERE sleutel = 'viva_wallet_status'").first().catch(() => null);
+  let wst = null; try { wst = JSON.parse(ws?.waarde || "null"); } catch {}
+  if (wst?.verschil_cent) melding.push(`<b>Saldo klopt niet:</b> Viva ${eur(wst.viva_cent)}, Penningmeester ${eur(wst.pm_cent)} (verschil ${eur(wst.verschil_cent)}, nagekeken ${toon(wst.tijd)}).`);
+  if (wst && !wst.ok) melding.push(`Viva-rekening nakijken mislukt (${toon(wst.tijd)}).`);
   if (mis.length) melding.push(`Boeken staat stil, er ontbreekt: ${esc(mis.join(", "))}.`);
   if (c.modus !== "automatisch") melding.push(`Modus: ${esc({ uit: "uit (alleen ontvangen, niets boeken)", voorstel: "voorstel (niet automatisch)" }[c.modus] || c.modus)}.`);
 
@@ -436,9 +561,11 @@ ${["uit", "voorstel", "automatisch"].map((m) => `<label style="display:block;mar
 <dt>Kostencategorie Viva</dt><dd>${kies("kost_cat", kcat, c.kost_cat)}</dd>
 <dt>Naam klant op verkopen</dt><dd><input name="klant_naam" value="${esc(c.klant_naam)}"></dd>
 <dt>Leverancier kosten</dt><dd><input name="leverancier_naam" value="${esc(c.leverancier_naam)}"> <select name="leverancier_type">${[["0", "Particulier / zonder btw-nummer"], ["1", "Belgisch bedrijf"], ["2", "Bedrijf in ander EU-land"], ["3", "Buiten de EU"]].map(([v, l]) => `<option value="${v}" ${String(c.leverancier_type) === v ? "selected" : ""}>${l}</option>`).join("")}</select></dd>
+<dt>Soorten factureringskosten</dt><dd><input name="wallet_kost_types" value="${esc(c.wallet_kost_types || "")}" placeholder="bv. 6:30, 6:31" style="width:260px"><br><small>Lijnen van de Viva-rekening (type:subtype) die als kost geboekt worden. Leeg = alleen nakijken en loggen.</small></dd>
 <dt>Btw op verkopen</dt><dd><select name="btw">${["0", "6", "12", "21"].map((v) => `<option value="${v}" ${String(c.btw) === v ? "selected" : ""}>${v} %</option>`).join("")}</select></dd>
 </dl></div>
 <button>Bewaren</button></form>
+<form method="post" action="/beheer/viva/wallet" style="margin-top:12px"><button class="knop licht">Viva-rekening nu nakijken</button> <small>Gebeurt ook elke ochtend vanzelf.</small></form>
 <div class="kaart" style="margin-top:16px"><h2>Wie mag dit zien</h2>
 <p>Beheerders zien alles. Andere mensen krijgen hier een rol en loggen in op /beheer met een code per mail. Ze zien dan alleen deze pagina.</p>
 ${rollen.length ? `<table><tbody>${rollen.map((r) => `<tr><td>${esc(r.email)}</td><td>${esc(ROLNAAM[r.rol] || r.rol)}</td><td><form method="post" action="/beheer/viva/rol"><input type="hidden" name="email" value="${esc(r.email)}"><button name="actie" value="weg" class="knop licht" onclick="return confirm('Toegang weghalen?')">Weghalen</button></form></td></tr>`).join("")}</tbody></table>` : "<p>Nog niemand.</p>"}
@@ -492,11 +619,16 @@ export async function beheerViva(request, env, url, w) {
     const nieuw = { ...c, modus: ["uit", "voorstel", "automatisch"].includes(f.get("modus")) ? f.get("modus") : c.modus,
       viva_id: s("viva_id", 20), kbc_id: s("kbc_id", 20), kbc_iban: s("kbc_iban", 40).replace(/\s/g, "").toUpperCase(),
       cat_webshop: s("cat_webshop", 20), cat_inschrijving: s("cat_inschrijving", 20), cat_terminal: s("cat_terminal", 20), kost_cat: s("kost_cat", 20),
+      wallet_kost_types: s("wallet_kost_types", 120).replace(/[^0-9:,\s]/g, ""),
       klant_naam: s("klant_naam") || STANDAARD.klant_naam, leverancier_naam: s("leverancier_naam") || STANDAARD.leverancier_naam,
       leverancier_type: ["0", "1", "2", "3"].includes(s("leverancier_type")) ? s("leverancier_type") : "0", btw: ["0", "6", "12", "21"].includes(s("btw")) ? s("btw") : "0" };
     await bewaarConfig(env, nieuw);
     await log(env, null, w.email, `Instellingen bewaard (modus ${nieuw.modus})`);
     return instellingenPagina(env, w, "Bewaard.");
+  }
+  if (p === "/beheer/viva/wallet" && request.method === "POST") {
+    const st = await walletControle(env, w.email);
+    return instellingenPagina(env, w, st.ok ? `Nagekeken: saldo Viva ${eur(st.viva_cent)}, ${st.lijnen} lijnen.${st.verschil_cent ? " Verschil met Penningmeester: " + eur(st.verschil_cent) + "." : ""} Details in het logboek.` : "Mislukt: " + st.fout);
   }
   if (p === "/beheer/viva/rol" && request.method === "POST") {
     const f = await request.formData();
