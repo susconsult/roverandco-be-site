@@ -1,5 +1,12 @@
 [
  {
+  "slug": "land-rover-lightweight",
+  "titel": "De Land Rover Lightweight: een legerwagen voor onder de helikopter",
+  "foto": "blog/land-rover-lightweight",
+  "rubriek": "Geschiedenis",
+  "datum": "11 december 2026"
+ },
+ {
   "slug": "distributieriem-tdi",
   "titel": "De distributieriem van een Tdi",
   "foto": "blog/distributieriem-tdi",
@@ -19,12 +26,5 @@
   "foto": "blog/200tdi-300tdi-verschillen",
   "rubriek": "Onderhoud",
   "datum": "1 december 2026"
- },
- {
-  "slug": "santana-spaanse-land-rover",
-  "titel": "Santana: de Spaanse Land Rover",
-  "foto": "blog/santana-spaanse-land-rover",
-  "rubriek": "Geschiedenis",
-  "datum": "27 november 2026"
  }
 ]

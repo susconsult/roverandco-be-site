@@ -46,7 +46,7 @@ Neem telkens het eerste onderwerp dat nog niet afgevinkt is, in de lijst van die
 - [x] Santana: de Spaanse Land Rover
 - [x] De Camel Trophy en de Land Rover (overgeslagen: dubbel met camel-trophy)
 - [x] De Land Rover Discovery: van 1989 tot vandaag
-- [ ] De Land Rover Lightweight: een legerwagen voor onder de helikopter
+- [x] De Land Rover Lightweight: een legerwagen voor onder de helikopter
 - [ ] De Forward Control: de vrachtwagen van Land Rover
 - [ ] Overlanding: wat is het en hoe begin je
 - [ ] Daktenten: soorten en waar je op let
