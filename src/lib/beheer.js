@@ -7,7 +7,7 @@ import { verstuur, htmlMail, alinea } from "./mail.js";
 import { eur, leveringTekst, artikelTekst, lijnTekst, adres } from "./opslag.js";
 import { beheerAanbod } from "./beheer-aanbod.js";
 import { beheerGids } from "./beheer-gids.js";
-import { stickerRanking } from "./stickers.js";
+import { stickerRanking, IDEE_SOORTEN } from "./stickers.js";
 import { beheerTestmail } from "./beheer-testmail.js";
 import { beheerVersturen } from "./beheer-versturen.js";
 import { beheerMaandmail } from "./maandmail.js";
@@ -500,12 +500,17 @@ async function beheerRoute(request, env, url, w) {
 
 // Stickerstem: ranking van de geheime swipepagina /stickerstem (top 10 wordt de stickerset).
 async function stickersBeheer(env, email) {
-  const { lijst, stemmers } = await stickerRanking(env);
+  const { lijst, stemmers, ideeen } = await stickerRanking(env);
   return pagina("Stickerstem", `<!--aan:stickers-->
   <p class="rij"><a class="knop klein" href="/stickerstem" target="_blank" rel="noopener">Stempagina openen ↗</a> <small>${stemmers} stemmer(s) · ${lijst.length} stickers · volgorde: meeste Ja, dan Misschien</small></p>
   <table class="lijst"><thead><tr><th>#</th><th>Sticker</th><th>Ja</th><th>Misschien</th><th>Nee</th></tr></thead><tbody>
   ${lijst.map((s, i) => `<tr${i < 10 ? ' style="background:#eef5ef"' : ""}><td>${i + 1}${i < 10 ? " ★" : ""}</td>
     <td><img src="${esc(s.src)}" alt="" style="width:72px;height:72px;object-fit:contain;vertical-align:middle;background:#fff;border-radius:6px;margin-right:10px">${esc(s.naam || s.id)}</td>
     <td><b>${s.ja}</b></td><td>${s.misschien}</td><td>${s.nee}</td></tr>`).join("")}
+  </tbody></table>
+  <h2 style="margin-top:28px">Ideeën van leden (${ideeen.length})</h2>
+  <table class="lijst"><thead><tr><th>Wanneer</th><th>Wie</th><th>Soort</th><th>Idee</th></tr></thead><tbody>
+  ${ideeen.map((i) => `<tr><td><small>${esc(new Date(i.aangemaakt).toLocaleString("nl-BE", { timeZone: "Europe/Brussels", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</small></td>
+    <td>${esc(i.gebruikersnaam || i.email || "–")}</td><td>${esc(IDEE_SOORTEN[i.soort] || i.soort)}</td><td style="white-space:pre-wrap">${esc(i.tekst)}</td></tr>`).join("") || '<tr><td colspan="4">Nog geen ideeën.</td></tr>'}
   </tbody></table>`, email);
 }

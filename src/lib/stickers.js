@@ -1,67 +1,84 @@
-// Stickerstem (wens Pieter 12 dec 2026): geheime pagina /stickerstem (niet in menu of sitemap, noindex) waar
-// iedereen met de link door alle stickerontwerpen swipet zoals Tinder: Ja, Nee of Misschien.
-// "Misschien" komt achteraan in de reeks nog eens terug. Eén stem per sticker per browser (cookie rc_bz,
-// dezelfde als de blog-hartjes); een nieuwe keuze overschrijft de vorige. De top 10 wordt een stickerset.
-// Ranking voor Pieter: /beheer/stickers (meeste Ja, bij gelijkstand meeste Misschien).
+// Stickerstem (wens Pieter 12 dec 2026): pagina /stickerstem (niet in menu of sitemap, noindex), ALLEEN voor wie
+// ingelogd is met een Rover & Co-account (zo kunnen bots er niet aan). Je swipet door alle stickerontwerpen zoals
+// Tinder: Ja, Nee of Misschien. "Misschien" komt achteraan in de reeks nog eens terug. Eén stem per sticker per lid;
+// een nieuwe keuze overschrijft de vorige. Op het einde een vak voor eigen ideeën (T-shirts, stickers, goodies),
+// met de kleine disclaimer dat alles meegenomen wordt maar democratisch beslist wordt. De top 10 wordt een stickerset.
+// Ranking + ideeën voor Pieter: /beheer/stickers (meeste Ja, bij gelijkstand meeste Misschien).
 //   GET  /api/stickers        → { stickers: [{id, naam, src}], mijn: { id: "ja"|"nee"|"misschien" } }
 //   POST /api/stickers/stem   { id, keuze } → { ok }
+//   POST /api/stickers/idee   { soort, tekst } → { ok }
 // Ontwerpen: data/stickers.json, afbeeldingen in public/assets/img/stickers/.
 import STICKERS from "../../data/stickers.json";
-import { pagina as sitePagina, eigenOrigin, sha, willekeurig } from "./sjabloon.js";
+import { pagina as sitePagina, eigenOrigin, esc } from "./sjabloon.js";
+import { huidigLid } from "./leden.js";
 
 const KEUZES = ["ja", "nee", "misschien"];
-const json = (d, status = 200, extra = {}) => new Response(JSON.stringify(d), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...extra } });
-const bezoekerVan = (request) => ((request.headers.get("cookie") || "").match(/(?:^|;\s*)rc_bz=([a-f0-9]{32})/) || [])[1] || "";
+export const IDEE_SOORTEN = { tshirt: "T-shirt", sticker: "Sticker", goodie: "Andere goodie", ander: "Iets anders" };
+const json = (d, status = 200) => new Response(JSON.stringify(d), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+const naar = (pad) => new Response(null, { status: 303, headers: { location: pad, "cache-control": "no-store" } });
 const BEKEND = new Set(STICKERS.map((s) => s.id));
 
 async function tabel(env) {
-  await env.SHOP_DB.prepare(`CREATE TABLE IF NOT EXISTS sticker_stemmen (sticker TEXT NOT NULL, bezoeker TEXT NOT NULL, keuze TEXT NOT NULL,
-    ip_hash TEXT, aangemaakt TEXT NOT NULL, PRIMARY KEY (sticker, bezoeker))`).run();
+  await env.SHOP_DB.prepare(`CREATE TABLE IF NOT EXISTS sticker_stemmen (sticker TEXT NOT NULL, lid_id INTEGER NOT NULL, keuze TEXT NOT NULL,
+    aangemaakt TEXT NOT NULL, PRIMARY KEY (sticker, lid_id))`).run();
+  await env.SHOP_DB.prepare(`CREATE TABLE IF NOT EXISTS sticker_ideeen (id INTEGER PRIMARY KEY AUTOINCREMENT, lid_id INTEGER NOT NULL,
+    soort TEXT NOT NULL, tekst TEXT NOT NULL, aangemaakt TEXT NOT NULL)`).run();
 }
 
 export async function stickers(request, env, url) {
   const p = url.pathname;
-  if (p === "/stickerstem" || p === "/stickerstem/") return stempagina(request, env);
-  if (p !== "/api/stickers" && p !== "/api/stickers/stem") return null;
+  if (p === "/stickerstem" || p === "/stickerstem/") {
+    const lid = await huidigLid(request, env).catch(() => null);
+    if (!lid) return naar("/account/inloggen?terug=" + encodeURIComponent("/stickerstem"));
+    return stempagina(request, env, lid);
+  }
+  if (!p.startsWith("/api/stickers")) return null;
+  const lid = await huidigLid(request, env).catch(() => null);
+  if (!lid) return json({ ok: false, fout: "Log in met je Rover & Co-account." }, 401);
   await tabel(env);
   const db = env.SHOP_DB;
-  const bz = bezoekerVan(request);
 
   if (p === "/api/stickers" && request.method === "GET") {
-    const mijn = bz ? Object.fromEntries(((await db.prepare("SELECT sticker, keuze FROM sticker_stemmen WHERE bezoeker = ?").bind(bz).all()).results || []).map((r) => [r.sticker, r.keuze])) : {};
+    const mijn = Object.fromEntries(((await db.prepare("SELECT sticker, keuze FROM sticker_stemmen WHERE lid_id = ?").bind(lid.id).all()).results || []).map((r) => [r.sticker, r.keuze]));
     return json({ stickers: STICKERS, mijn });
   }
-  if (p === "/api/stickers/stem" && request.method === "POST") {
-    if (!eigenOrigin(request, url)) return json({ ok: false }, 403);
-    let b = {}; try { b = await request.json(); } catch {}
+  if (request.method !== "POST") return json({ ok: false }, 405);
+  if (!eigenOrigin(request, url)) return json({ ok: false }, 403);
+  let b = {}; try { b = await request.json(); } catch {}
+  if (p === "/api/stickers/stem") {
     const id = String(b.id || ""), keuze = String(b.keuze || "");
     if (!BEKEND.has(id) || !KEUZES.includes(keuze)) return json({ ok: false }, 400);
-    const nieuweBz = bz || willekeurig(16);
-    const cookie = bz ? {} : { "set-cookie": `rc_bz=${nieuweBz}; Path=/; Max-Age=${2 * 365 * 86400}; HttpOnly; Secure; SameSite=Lax` };
-    const ip = await sha("ip:" + (env.TURNSTILE_SECRET || env.RESEND_API_KEY || "") + ":" + (request.headers.get("cf-connecting-ip") || ""));
-    // Tegen misbruik: hoogstens 600 stemmen per uur vanaf hetzelfde netwerk (een clubavond op één wifi mag).
-    const recent = await db.prepare("SELECT COUNT(*) n FROM sticker_stemmen WHERE ip_hash = ? AND aangemaakt > ?").bind(ip, new Date(Date.now() - 3600_000).toISOString()).first();
-    if (recent.n >= 600) return json({ ok: false, fout: "Even rustig aan." }, 429, cookie);
-    await db.prepare(`INSERT INTO sticker_stemmen (sticker, bezoeker, keuze, ip_hash, aangemaakt) VALUES (?, ?, ?, ?, ?)
-      ON CONFLICT(sticker, bezoeker) DO UPDATE SET keuze = excluded.keuze, aangemaakt = excluded.aangemaakt`).bind(id, nieuweBz, keuze, ip, new Date().toISOString()).run();
-    return json({ ok: true }, 200, cookie);
+    await db.prepare(`INSERT INTO sticker_stemmen (sticker, lid_id, keuze, aangemaakt) VALUES (?, ?, ?, ?)
+      ON CONFLICT(sticker, lid_id) DO UPDATE SET keuze = excluded.keuze, aangemaakt = excluded.aangemaakt`).bind(id, lid.id, keuze, new Date().toISOString()).run();
+    return json({ ok: true });
   }
-  return json({ ok: false }, 405);
+  if (p === "/api/stickers/idee") {
+    const soort = IDEE_SOORTEN[b.soort] ? b.soort : "ander";
+    const tekst = String(b.tekst || "").trim().slice(0, 1000);
+    if (tekst.length < 3) return json({ ok: false, fout: "Schrijf je idee iets uitgebreider." }, 400);
+    const n = (await db.prepare("SELECT COUNT(*) n FROM sticker_ideeen WHERE lid_id = ? AND aangemaakt > ?").bind(lid.id, new Date(Date.now() - 86400_000).toISOString()).first()).n;
+    if (n >= 20) return json({ ok: false, fout: "Genoeg ideeën voor vandaag, bedankt!" }, 429);
+    await db.prepare("INSERT INTO sticker_ideeen (lid_id, soort, tekst, aangemaakt) VALUES (?, ?, ?, ?)").bind(lid.id, soort, tekst, new Date().toISOString()).run();
+    return json({ ok: true });
+  }
+  return json({ ok: false }, 404);
 }
 
-// Ranking (voor /beheer/stickers).
+// Ranking + ideeën (voor /beheer/stickers).
 export async function stickerRanking(env) {
   await tabel(env);
   const r = (await env.SHOP_DB.prepare(`SELECT sticker, SUM(keuze='ja') ja, SUM(keuze='misschien') misschien, SUM(keuze='nee') nee, COUNT(*) totaal
     FROM sticker_stemmen GROUP BY sticker`).all()).results || [];
   const per = Object.fromEntries(r.map((x) => [x.sticker, x]));
-  const stemmers = (await env.SHOP_DB.prepare("SELECT COUNT(DISTINCT bezoeker) n FROM sticker_stemmen").first()).n || 0;
+  const stemmers = (await env.SHOP_DB.prepare("SELECT COUNT(DISTINCT lid_id) n FROM sticker_stemmen").first()).n || 0;
   const lijst = STICKERS.map((s) => ({ ...s, ja: 0, misschien: 0, nee: 0, totaal: 0, ...(per[s.id] || {}) }))
     .sort((a, b) => b.ja - a.ja || b.misschien - a.misschien || a.nee - b.nee);
-  return { lijst, stemmers };
+  const ideeen = (await env.SHOP_DB.prepare(`SELECT i.soort, i.tekst, i.aangemaakt, l.gebruikersnaam, l.email FROM sticker_ideeen i
+    LEFT JOIN leden l ON l.id = i.lid_id ORDER BY i.aangemaakt DESC LIMIT 500`).all()).results || [];
+  return { lijst, stemmers, ideeen };
 }
 
-async function stempagina(request, env) {
+async function stempagina(request, env, lid) {
   const inhoud = `<section class="sts">
   <div class="sts-kop"><div class="eyebrow">Rover &amp; Co</div><h1>Kies onze stickers</h1>
   <p>Swipe naar rechts als je hem wil, naar links als het niks is, naar boven voor misschien. Misschien komt op het einde nog eens terug. De top 10 wordt een echte stickerset.</p></div>
@@ -72,6 +89,15 @@ async function stempagina(request, env) {
     <button type="button" class="sts-k sts-mis" data-k="misschien" aria-label="Misschien"><svg viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .8-1 1.5V14"/><circle cx="12" cy="18" r=".6"/></svg><span>Misschien</span></button>
     <button type="button" class="sts-k sts-ja" data-k="ja" aria-label="Ja"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Ja</span></button>
   </div>
+  <form class="sts-idee" id="sts-idee" hidden>
+    <h2>Zelf een idee?</h2>
+    <p>T-shirt, sticker, mok, petje of iets helemaal anders: laat het ons weten.</p>
+    <div class="sts-soorten">${Object.entries(IDEE_SOORTEN).map(([k, t], i) => `<label><input type="radio" name="soort" value="${k}"${i ? "" : " checked"}> ${esc(t)}</label>`).join("")}</div>
+    <textarea name="tekst" rows="4" maxlength="1000" placeholder="Vertel je idee…" required></textarea>
+    <button type="submit">Idee doorsturen</button>
+    <p class="sts-klein">Alle suggesties worden meegenomen, maar uiteraard wordt er democratisch beslist en kunnen we niets beloven.</p>
+    <p class="sts-bedankt" hidden>Bedankt! Je idee is goed aangekomen. Nog eentje? Typ het gewoon hierboven.</p>
+  </form>
 </section>
 <style>
 .sts{max-width:520px;margin:0 auto;padding:24px 16px 40px;display:flex;flex-direction:column;gap:14px}
@@ -92,6 +118,15 @@ async function stempagina(request, env) {
 .sts-klaar h2{font-family:var(--titel,"Big Shoulders Display"),sans-serif;font-weight:900;text-transform:uppercase;font-size:34px;margin:0;color:#1F3B2A}
 .sts-klaar p{margin:0;color:#333}
 .sts-klaar button{background:#1F3B2A;color:#fff;border:0;border-radius:999px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer}
+.sts-idee{background:#fff;border-radius:18px;padding:20px;box-shadow:0 6px 20px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.sts-idee h2{font-family:var(--titel,"Big Shoulders Display"),sans-serif;font-weight:900;text-transform:uppercase;font-size:28px;margin:0;color:#1F3B2A}
+.sts-idee p{margin:0;color:#444}
+.sts-soorten{display:flex;flex-wrap:wrap;gap:8px}
+.sts-soorten label{display:flex;align-items:center;gap:6px;border:1px solid #d8d2c4;border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer}
+.sts-idee textarea{font:inherit;font-size:16px;border:1px solid #d8d2c4;border-radius:10px;padding:10px;resize:vertical;width:100%;box-sizing:border-box}
+.sts-idee button{align-self:flex-start;background:#1F3B2A;color:#fff;border:0;border-radius:999px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer}
+.sts-klein{font-size:12px!important;color:#777!important;line-height:1.4}
+.sts-bedankt{color:#1F7A3A!important;font-weight:700}
 .sts-knoppen{display:flex;justify-content:center;gap:18px;margin-top:6px}
 .sts-k{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;cursor:pointer;font:inherit;font-size:13px;color:#333}
 .sts-k svg{width:62px;height:62px;padding:16px;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.14);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
@@ -121,10 +156,12 @@ async function stempagina(request, env) {
     stapel.innerHTML = "";
     telBij();
     knoppen.forEach((k) => (k.disabled = !rij.length));
+    document.getElementById("sts-knoppen").hidden = !rij.length;
     if (!rij.length) {
       const ja = alle.filter((s) => mijn[s.id] === "ja").length;
-      stapel.innerHTML = '<div class="sts-klaar"><h2>Klaar!</h2><p>Je koos ' + ja + " sticker" + (ja === 1 ? "" : "s") + '. Bedankt om mee te kiezen.</p><p>Je kan je keuzes nog aanpassen.</p><button type="button" id="sts-opnieuw">Alles nog eens bekijken</button></div>';
+      stapel.innerHTML = '<div class="sts-klaar"><h2>Klaar!</h2><p>Je koos ' + ja + " sticker" + (ja === 1 ? "" : "s") + '. Bedankt om mee te kiezen.</p><button type="button" id="sts-opnieuw">Alles nog eens bekijken</button></div>';
       document.getElementById("sts-opnieuw").onclick = () => { rij = schud(alle.slice()); toon(); };
+      idee.hidden = false;
       return;
     }
     if (rij[1]) stapel.appendChild(kaart(rij[1], true));
@@ -172,6 +209,16 @@ async function stempagina(request, env) {
     };
     el.addEventListener("pointerup", los); el.addEventListener("pointercancel", los);
   }
+  const idee = document.getElementById("sts-idee");
+  idee.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = new FormData(idee), knop = idee.querySelector("button");
+    knop.disabled = true;
+    const r = await fetch("/api/stickers/idee", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ soort: f.get("soort"), tekst: f.get("tekst") }) }).then((x) => x.json()).catch(() => ({ ok: false }));
+    knop.disabled = false;
+    if (r.ok) { idee.querySelector("textarea").value = ""; const m = idee.querySelector(".sts-bedankt"); m.hidden = false; m.style.color = ""; m.textContent = "Bedankt! Je idee is goed aangekomen. Nog eentje? Typ het gewoon hierboven."; }
+    else { const m = idee.querySelector(".sts-bedankt"); m.hidden = false; m.style.color = "#B3261E"; m.textContent = r.fout || "Versturen lukte niet. Probeer opnieuw."; }
+  });
   knoppen.forEach((b) => b.addEventListener("click", () => kies(b.dataset.k)));
   document.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") kies("ja"); else if (e.key === "ArrowLeft") kies("nee"); else if (e.key === "ArrowUp") kies("misschien"); });
   fetch("/api/stickers").then((r) => r.json()).then((d) => {
