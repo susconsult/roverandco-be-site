@@ -207,7 +207,7 @@ export const pagina = (titel, inhoud, email, rol = "admin") => {
   const aan = (inhoud.match(/<!--aan:([a-z]+)-->/) || [])[1] || "";
   // Wie geen beheerder is (rol financien/bestuur), ziet alleen de groep Financiën.
   const zicht = rol === "admin" ? MENU
-    : rol === "verkoop" ? [["Verkoop", MENU.find(([g]) => g === "Verkoop")[1].filter(([k]) => k === "bestelling" || k === "inschrijving")]]
+    : rol === "verkoop" ? [["", MENU.find(([g]) => g === "Verkoop")[1].filter(([k]) => k === "bestelling" || k === "inschrijving")]]
     : MENU.filter(([g]) => g === "Financiën");
   const menu = zicht.map(([groep, items]) => `${groep ? `<div class="zb-groep">${groep}</div>` : ""}${items.map(([k, label, href, ic, teller]) =>
     `<a href="${href}" class="${k === aan ? "aan" : ""}">${icoon(ic)}<span>${label}</span>${teller ? `<b class="teller" data-teller="${teller}" hidden></b>` : ""}</a>`).join("")}`).join("");
