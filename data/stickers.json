@@ -1,17 +1,1046 @@
 [
  {
-  "id": "test-1",
-  "naam": "PIETER TEST 1",
-  "src": "/assets/img/stickers/test-1.webp"
+  "id": "s001",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s001.webp",
+  "bron": "01-1-01"
  },
  {
-  "id": "test-2",
-  "naam": "PIETER TEST 2",
-  "src": "/assets/img/stickers/test-2.webp"
+  "id": "s002",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s002.webp",
+  "bron": "01-1-02"
  },
  {
-  "id": "test-3",
-  "naam": "PIETER TEST 3",
-  "src": "/assets/img/stickers/test-3.webp"
+  "id": "s003",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s003.webp",
+  "bron": "01-1-03"
+ },
+ {
+  "id": "s004",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s004.webp",
+  "bron": "01-1-04-1"
+ },
+ {
+  "id": "s005",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s005.webp",
+  "bron": "01-1-04-2"
+ },
+ {
+  "id": "s006",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s006.webp",
+  "bron": "01-1-05"
+ },
+ {
+  "id": "s007",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s007.webp",
+  "bron": "01-1-06"
+ },
+ {
+  "id": "s008",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s008.webp",
+  "bron": "01-1-07"
+ },
+ {
+  "id": "s009",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s009.webp",
+  "bron": "01-1-08"
+ },
+ {
+  "id": "s010",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s010.webp",
+  "bron": "01-1-09"
+ },
+ {
+  "id": "s011",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s011.webp",
+  "bron": "01-1-10"
+ },
+ {
+  "id": "s012",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s012.webp",
+  "bron": "01-1-11"
+ },
+ {
+  "id": "s013",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s013.webp",
+  "bron": "01-1-12"
+ },
+ {
+  "id": "s014",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s014.webp",
+  "bron": "01-1-13"
+ },
+ {
+  "id": "s015",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s015.webp",
+  "bron": "01-1-14"
+ },
+ {
+  "id": "s016",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s016.webp",
+  "bron": "01-1-15-1"
+ },
+ {
+  "id": "s017",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s017.webp",
+  "bron": "01-1-15-2"
+ },
+ {
+  "id": "s018",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s018.webp",
+  "bron": "01-1-16"
+ },
+ {
+  "id": "s019",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s019.webp",
+  "bron": "01-1-17"
+ },
+ {
+  "id": "s020",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s020.webp",
+  "bron": "01-1-18-1"
+ },
+ {
+  "id": "s021",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s021.webp",
+  "bron": "01-1-18-2-1"
+ },
+ {
+  "id": "s022",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s022.webp",
+  "bron": "01-1-18-2-2"
+ },
+ {
+  "id": "s023",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s023.webp",
+  "bron": "01-1-19"
+ },
+ {
+  "id": "s024",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s024.webp",
+  "bron": "01-2-04"
+ },
+ {
+  "id": "s025",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s025.webp",
+  "bron": "01-2-05"
+ },
+ {
+  "id": "s026",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s026.webp",
+  "bron": "01-2-06"
+ },
+ {
+  "id": "s027",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s027.webp",
+  "bron": "01-2-07"
+ },
+ {
+  "id": "s028",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s028.webp",
+  "bron": "01-2-08"
+ },
+ {
+  "id": "s029",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s029.webp",
+  "bron": "01-2-09"
+ },
+ {
+  "id": "s030",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s030.webp",
+  "bron": "01-2-13"
+ },
+ {
+  "id": "s031",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s031.webp",
+  "bron": "01-2-14"
+ },
+ {
+  "id": "s032",
+  "naam": "Brandstof",
+  "src": "/assets/img/stickers/s032.webp",
+  "bron": "01-2-15"
+ },
+ {
+  "id": "s033",
+  "naam": "Bumperstickers",
+  "src": "/assets/img/stickers/s033.webp",
+  "bron": "02-1-01"
+ },
+ {
+  "id": "s034",
+  "naam": "Bumperstickers",
+  "src": "/assets/img/stickers/s034.webp",
+  "bron": "02-1-02"
+ },
+ {
+  "id": "s035",
+  "naam": "Bumperstickers",
+  "src": "/assets/img/stickers/s035.webp",
+  "bron": "02-1-03"
+ },
+ {
+  "id": "s036",
+  "naam": "Bumperstickers",
+  "src": "/assets/img/stickers/s036.webp",
+  "bron": "02-1-04"
+ },
+ {
+  "id": "s037",
+  "naam": "Bumperstickers",
+  "src": "/assets/img/stickers/s037.webp",
+  "bron": "02-1-05"
+ },
+ {
+  "id": "s038",
+  "naam": "Bumperstickers",
+  "src": "/assets/img/stickers/s038.webp",
+  "bron": "02-1-06"
+ },
+ {
+  "id": "s039",
+  "naam": "Bumperstickers",
+  "src": "/assets/img/stickers/s039.webp",
+  "bron": "02-2-02"
+ },
+ {
+  "id": "s040",
+  "naam": "Bumperstickers",
+  "src": "/assets/img/stickers/s040.webp",
+  "bron": "02-2-06"
+ },
+ {
+  "id": "s041",
+  "naam": "Girls & Defenders",
+  "src": "/assets/img/stickers/s041.webp",
+  "bron": "03-1-01"
+ },
+ {
+  "id": "s042",
+  "naam": "Girls & Defenders",
+  "src": "/assets/img/stickers/s042.webp",
+  "bron": "03-1-02"
+ },
+ {
+  "id": "s043",
+  "naam": "Girls & Defenders",
+  "src": "/assets/img/stickers/s043.webp",
+  "bron": "03-1-03"
+ },
+ {
+  "id": "s044",
+  "naam": "Girls & Defenders",
+  "src": "/assets/img/stickers/s044.webp",
+  "bron": "03-1-04"
+ },
+ {
+  "id": "s045",
+  "naam": "Girls & Defenders",
+  "src": "/assets/img/stickers/s045.webp",
+  "bron": "03-1-05"
+ },
+ {
+  "id": "s046",
+  "naam": "Girls & Defenders",
+  "src": "/assets/img/stickers/s046.webp",
+  "bron": "03-2-01"
+ },
+ {
+  "id": "s047",
+  "naam": "Girls & Defenders",
+  "src": "/assets/img/stickers/s047.webp",
+  "bron": "03-2-02"
+ },
+ {
+  "id": "s048",
+  "naam": "Girls & Defenders",
+  "src": "/assets/img/stickers/s048.webp",
+  "bron": "03-2-03"
+ },
+ {
+  "id": "s049",
+  "naam": "Girls & Defenders",
+  "src": "/assets/img/stickers/s049.webp",
+  "bron": "03-2-04"
+ },
+ {
+  "id": "s050",
+  "naam": "Girls & Defenders",
+  "src": "/assets/img/stickers/s050.webp",
+  "bron": "03-2-05"
+ },
+ {
+  "id": "s051",
+  "naam": "Propaganda",
+  "src": "/assets/img/stickers/s051.webp",
+  "bron": "04-1-01"
+ },
+ {
+  "id": "s052",
+  "naam": "Propaganda",
+  "src": "/assets/img/stickers/s052.webp",
+  "bron": "04-1-02"
+ },
+ {
+  "id": "s053",
+  "naam": "Propaganda",
+  "src": "/assets/img/stickers/s053.webp",
+  "bron": "04-1-03"
+ },
+ {
+  "id": "s054",
+  "naam": "Propaganda",
+  "src": "/assets/img/stickers/s054.webp",
+  "bron": "04-1-04"
+ },
+ {
+  "id": "s055",
+  "naam": "Propaganda",
+  "src": "/assets/img/stickers/s055.webp",
+  "bron": "04-2-01"
+ },
+ {
+  "id": "s056",
+  "naam": "Propaganda",
+  "src": "/assets/img/stickers/s056.webp",
+  "bron": "04-2-02"
+ },
+ {
+  "id": "s057",
+  "naam": "Propaganda",
+  "src": "/assets/img/stickers/s057.webp",
+  "bron": "04-2-03"
+ },
+ {
+  "id": "s058",
+  "naam": "Propaganda",
+  "src": "/assets/img/stickers/s058.webp",
+  "bron": "04-2-04"
+ },
+ {
+  "id": "s059",
+  "naam": "Japanse golf",
+  "src": "/assets/img/stickers/s059.webp",
+  "bron": "05-1-01"
+ },
+ {
+  "id": "s060",
+  "naam": "Japanse golf",
+  "src": "/assets/img/stickers/s060.webp",
+  "bron": "05-1-02"
+ },
+ {
+  "id": "s061",
+  "naam": "Japanse golf",
+  "src": "/assets/img/stickers/s061.webp",
+  "bron": "05-1-03"
+ },
+ {
+  "id": "s062",
+  "naam": "Japanse golf",
+  "src": "/assets/img/stickers/s062.webp",
+  "bron": "05-1-04"
+ },
+ {
+  "id": "s063",
+  "naam": "Japanse golf",
+  "src": "/assets/img/stickers/s063.webp",
+  "bron": "05-2-01"
+ },
+ {
+  "id": "s064",
+  "naam": "Japanse golf",
+  "src": "/assets/img/stickers/s064.webp",
+  "bron": "05-2-02"
+ },
+ {
+  "id": "s065",
+  "naam": "Japanse golf",
+  "src": "/assets/img/stickers/s065.webp",
+  "bron": "05-2-03"
+ },
+ {
+  "id": "s066",
+  "naam": "Japanse golf",
+  "src": "/assets/img/stickers/s066.webp",
+  "bron": "05-2-04"
+ },
+ {
+  "id": "s067",
+  "naam": "India truck art",
+  "src": "/assets/img/stickers/s067.webp",
+  "bron": "06-1-01"
+ },
+ {
+  "id": "s068",
+  "naam": "India truck art",
+  "src": "/assets/img/stickers/s068.webp",
+  "bron": "06-1-02"
+ },
+ {
+  "id": "s069",
+  "naam": "India truck art",
+  "src": "/assets/img/stickers/s069.webp",
+  "bron": "06-1-03"
+ },
+ {
+  "id": "s070",
+  "naam": "India truck art",
+  "src": "/assets/img/stickers/s070.webp",
+  "bron": "06-1-04"
+ },
+ {
+  "id": "s071",
+  "naam": "India truck art",
+  "src": "/assets/img/stickers/s071.webp",
+  "bron": "06-2-01"
+ },
+ {
+  "id": "s072",
+  "naam": "India truck art",
+  "src": "/assets/img/stickers/s072.webp",
+  "bron": "06-2-02-1"
+ },
+ {
+  "id": "s073",
+  "naam": "India truck art",
+  "src": "/assets/img/stickers/s073.webp",
+  "bron": "06-2-02-2-1"
+ },
+ {
+  "id": "s074",
+  "naam": "India truck art",
+  "src": "/assets/img/stickers/s074.webp",
+  "bron": "06-2-02-2-2"
+ },
+ {
+  "id": "s075",
+  "naam": "Retro jaren 70",
+  "src": "/assets/img/stickers/s075.webp",
+  "bron": "07-1-01"
+ },
+ {
+  "id": "s076",
+  "naam": "Retro jaren 70",
+  "src": "/assets/img/stickers/s076.webp",
+  "bron": "07-1-02"
+ },
+ {
+  "id": "s077",
+  "naam": "Retro jaren 70",
+  "src": "/assets/img/stickers/s077.webp",
+  "bron": "07-1-03"
+ },
+ {
+  "id": "s078",
+  "naam": "Retro jaren 70",
+  "src": "/assets/img/stickers/s078.webp",
+  "bron": "07-1-04"
+ },
+ {
+  "id": "s079",
+  "naam": "Retro jaren 70",
+  "src": "/assets/img/stickers/s079.webp",
+  "bron": "07-2-01"
+ },
+ {
+  "id": "s080",
+  "naam": "Retro jaren 70",
+  "src": "/assets/img/stickers/s080.webp",
+  "bron": "07-2-02"
+ },
+ {
+  "id": "s081",
+  "naam": "Retro jaren 70",
+  "src": "/assets/img/stickers/s081.webp",
+  "bron": "07-2-03"
+ },
+ {
+  "id": "s082",
+  "naam": "Retro jaren 70",
+  "src": "/assets/img/stickers/s082.webp",
+  "bron": "07-2-04"
+ },
+ {
+  "id": "s083",
+  "naam": "Old school tattoo",
+  "src": "/assets/img/stickers/s083.webp",
+  "bron": "08-1-01"
+ },
+ {
+  "id": "s084",
+  "naam": "Old school tattoo",
+  "src": "/assets/img/stickers/s084.webp",
+  "bron": "08-1-02"
+ },
+ {
+  "id": "s085",
+  "naam": "Old school tattoo",
+  "src": "/assets/img/stickers/s085.webp",
+  "bron": "08-1-03"
+ },
+ {
+  "id": "s086",
+  "naam": "Old school tattoo",
+  "src": "/assets/img/stickers/s086.webp",
+  "bron": "08-1-05"
+ },
+ {
+  "id": "s087",
+  "naam": "Old school tattoo",
+  "src": "/assets/img/stickers/s087.webp",
+  "bron": "08-2-01"
+ },
+ {
+  "id": "s088",
+  "naam": "Old school tattoo",
+  "src": "/assets/img/stickers/s088.webp",
+  "bron": "08-2-02"
+ },
+ {
+  "id": "s089",
+  "naam": "Old school tattoo",
+  "src": "/assets/img/stickers/s089.webp",
+  "bron": "08-2-03"
+ },
+ {
+  "id": "s090",
+  "naam": "Old school tattoo",
+  "src": "/assets/img/stickers/s090.webp",
+  "bron": "08-2-04"
+ },
+ {
+  "id": "s091",
+  "naam": "Waarschuwingsborden",
+  "src": "/assets/img/stickers/s091.webp",
+  "bron": "09-1-01"
+ },
+ {
+  "id": "s092",
+  "naam": "Waarschuwingsborden",
+  "src": "/assets/img/stickers/s092.webp",
+  "bron": "09-1-02"
+ },
+ {
+  "id": "s093",
+  "naam": "Waarschuwingsborden",
+  "src": "/assets/img/stickers/s093.webp",
+  "bron": "09-1-03"
+ },
+ {
+  "id": "s094",
+  "naam": "Waarschuwingsborden",
+  "src": "/assets/img/stickers/s094.webp",
+  "bron": "09-1-04"
+ },
+ {
+  "id": "s095",
+  "naam": "Waarschuwingsborden",
+  "src": "/assets/img/stickers/s095.webp",
+  "bron": "09-2-01-1"
+ },
+ {
+  "id": "s096",
+  "naam": "Waarschuwingsborden",
+  "src": "/assets/img/stickers/s096.webp",
+  "bron": "09-2-01-2"
+ },
+ {
+  "id": "s097",
+  "naam": "Waarschuwingsborden",
+  "src": "/assets/img/stickers/s097.webp",
+  "bron": "09-2-01-3"
+ },
+ {
+  "id": "s098",
+  "naam": "Waarschuwingsborden",
+  "src": "/assets/img/stickers/s098.webp",
+  "bron": "09-2-01-4"
+ },
+ {
+  "id": "s099",
+  "naam": "Día de los Muertos",
+  "src": "/assets/img/stickers/s099.webp",
+  "bron": "10-1-01"
+ },
+ {
+  "id": "s100",
+  "naam": "Día de los Muertos",
+  "src": "/assets/img/stickers/s100.webp",
+  "bron": "10-1-02"
+ },
+ {
+  "id": "s101",
+  "naam": "Día de los Muertos",
+  "src": "/assets/img/stickers/s101.webp",
+  "bron": "10-1-03"
+ },
+ {
+  "id": "s102",
+  "naam": "Día de los Muertos",
+  "src": "/assets/img/stickers/s102.webp",
+  "bron": "10-1-04"
+ },
+ {
+  "id": "s103",
+  "naam": "Día de los Muertos",
+  "src": "/assets/img/stickers/s103.webp",
+  "bron": "10-2-01"
+ },
+ {
+  "id": "s104",
+  "naam": "Día de los Muertos",
+  "src": "/assets/img/stickers/s104.webp",
+  "bron": "10-2-02"
+ },
+ {
+  "id": "s105",
+  "naam": "Día de los Muertos",
+  "src": "/assets/img/stickers/s105.webp",
+  "bron": "10-2-03"
+ },
+ {
+  "id": "s106",
+  "naam": "Día de los Muertos",
+  "src": "/assets/img/stickers/s106.webp",
+  "bron": "10-2-04"
+ },
+ {
+  "id": "s107",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s107.webp",
+  "bron": "11-1-01"
+ },
+ {
+  "id": "s108",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s108.webp",
+  "bron": "11-1-02"
+ },
+ {
+  "id": "s109",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s109.webp",
+  "bron": "11-1-03"
+ },
+ {
+  "id": "s110",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s110.webp",
+  "bron": "11-1-04"
+ },
+ {
+  "id": "s111",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s111.webp",
+  "bron": "11-1-05"
+ },
+ {
+  "id": "s112",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s112.webp",
+  "bron": "11-1-06"
+ },
+ {
+  "id": "s113",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s113.webp",
+  "bron": "11-1-07"
+ },
+ {
+  "id": "s114",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s114.webp",
+  "bron": "11-1-08"
+ },
+ {
+  "id": "s115",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s115.webp",
+  "bron": "11-1-09"
+ },
+ {
+  "id": "s116",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s116.webp",
+  "bron": "11-1-10"
+ },
+ {
+  "id": "s117",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s117.webp",
+  "bron": "11-1-11"
+ },
+ {
+  "id": "s118",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s118.webp",
+  "bron": "11-1-12"
+ },
+ {
+  "id": "s119",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s119.webp",
+  "bron": "11-1-13"
+ },
+ {
+  "id": "s120",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s120.webp",
+  "bron": "11-1-14"
+ },
+ {
+  "id": "s121",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s121.webp",
+  "bron": "11-1-15"
+ },
+ {
+  "id": "s122",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s122.webp",
+  "bron": "11-1-16"
+ },
+ {
+  "id": "s123",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s123.webp",
+  "bron": "11-1-17"
+ },
+ {
+  "id": "s124",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s124.webp",
+  "bron": "11-1-18"
+ },
+ {
+  "id": "s125",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s125.webp",
+  "bron": "11-2-01"
+ },
+ {
+  "id": "s126",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s126.webp",
+  "bron": "11-2-02"
+ },
+ {
+  "id": "s127",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s127.webp",
+  "bron": "11-2-03"
+ },
+ {
+  "id": "s128",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s128.webp",
+  "bron": "11-2-04"
+ },
+ {
+  "id": "s129",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s129.webp",
+  "bron": "11-2-05"
+ },
+ {
+  "id": "s130",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s130.webp",
+  "bron": "11-2-06"
+ },
+ {
+  "id": "s131",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s131.webp",
+  "bron": "11-2-07"
+ },
+ {
+  "id": "s132",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s132.webp",
+  "bron": "11-2-08"
+ },
+ {
+  "id": "s133",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s133.webp",
+  "bron": "11-2-09"
+ },
+ {
+  "id": "s134",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s134.webp",
+  "bron": "11-2-10"
+ },
+ {
+  "id": "s135",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s135.webp",
+  "bron": "11-2-11"
+ },
+ {
+  "id": "s136",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s136.webp",
+  "bron": "11-2-12"
+ },
+ {
+  "id": "s137",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s137.webp",
+  "bron": "11-2-13"
+ },
+ {
+  "id": "s138",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s138.webp",
+  "bron": "11-2-14"
+ },
+ {
+  "id": "s139",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s139.webp",
+  "bron": "11-2-15"
+ },
+ {
+  "id": "s140",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s140.webp",
+  "bron": "11-2-16"
+ },
+ {
+  "id": "s141",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s141.webp",
+  "bron": "11-2-17"
+ },
+ {
+  "id": "s142",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s142.webp",
+  "bron": "11-2-18"
+ },
+ {
+  "id": "s143",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s143.webp",
+  "bron": "11-2-19"
+ },
+ {
+  "id": "s144",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s144.webp",
+  "bron": "11-2-20"
+ },
+ {
+  "id": "s145",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s145.webp",
+  "bron": "11-2-21"
+ },
+ {
+  "id": "s146",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s146.webp",
+  "bron": "11-2-22"
+ },
+ {
+  "id": "s147",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s147.webp",
+  "bron": "11-2-23"
+ },
+ {
+  "id": "s148",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s148.webp",
+  "bron": "11-2-24"
+ },
+ {
+  "id": "s149",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s149.webp",
+  "bron": "11-2-25"
+ },
+ {
+  "id": "s150",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s150.webp",
+  "bron": "11-2-26"
+ },
+ {
+  "id": "s151",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s151.webp",
+  "bron": "11-2-27"
+ },
+ {
+  "id": "s152",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s152.webp",
+  "bron": "11-2-28"
+ },
+ {
+  "id": "s153",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s153.webp",
+  "bron": "11-2-29"
+ },
+ {
+  "id": "s154",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s154.webp",
+  "bron": "11-2-30"
+ },
+ {
+  "id": "s155",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s155.webp",
+  "bron": "11-2-31"
+ },
+ {
+  "id": "s156",
+  "naam": "Technische labels",
+  "src": "/assets/img/stickers/s156.webp",
+  "bron": "11-2-32"
+ },
+ {
+  "id": "s157",
+  "naam": "Expeditie",
+  "src": "/assets/img/stickers/s157.webp",
+  "bron": "12-1-01"
+ },
+ {
+  "id": "s158",
+  "naam": "Expeditie",
+  "src": "/assets/img/stickers/s158.webp",
+  "bron": "12-1-02"
+ },
+ {
+  "id": "s159",
+  "naam": "Expeditie",
+  "src": "/assets/img/stickers/s159.webp",
+  "bron": "12-1-05"
+ },
+ {
+  "id": "s160",
+  "naam": "Expeditie",
+  "src": "/assets/img/stickers/s160.webp",
+  "bron": "12-1-06"
+ },
+ {
+  "id": "s161",
+  "naam": "Expeditie",
+  "src": "/assets/img/stickers/s161.webp",
+  "bron": "12-1-07"
+ },
+ {
+  "id": "s162",
+  "naam": "Expeditie",
+  "src": "/assets/img/stickers/s162.webp",
+  "bron": "12-1-08"
+ },
+ {
+  "id": "s163",
+  "naam": "Expeditie",
+  "src": "/assets/img/stickers/s163.webp",
+  "bron": "12-1-09"
+ },
+ {
+  "id": "s164",
+  "naam": "Expeditie",
+  "src": "/assets/img/stickers/s164.webp",
+  "bron": "12-1-10"
+ },
+ {
+  "id": "s165",
+  "naam": "Expeditie",
+  "src": "/assets/img/stickers/s165.webp",
+  "bron": "12-1-11"
+ },
+ {
+  "id": "s166",
+  "naam": "Expeditie",
+  "src": "/assets/img/stickers/s166.webp",
+  "bron": "12-1-12"
+ },
+ {
+  "id": "s167",
+  "naam": "Expeditie",
+  "src": "/assets/img/stickers/s167.webp",
+  "bron": "12-2-02"
+ },
+ {
+  "id": "s168",
+  "naam": "Expeditie",
+  "src": "/assets/img/stickers/s168.webp",
+  "bron": "12-2-07"
+ },
+ {
+  "id": "s169",
+  "naam": "Expeditie",
+  "src": "/assets/img/stickers/s169.webp",
+  "bron": "12-2-08"
+ },
+ {
+  "id": "s170",
+  "naam": "Expeditie",
+  "src": "/assets/img/stickers/s170.webp",
+  "bron": "12-2-09"
+ },
+ {
+  "id": "s171",
+  "naam": "Expeditie",
+  "src": "/assets/img/stickers/s171.webp",
+  "bron": "12-2-10"
+ },
+ {
+  "id": "s172",
+  "naam": "Expeditie",
+  "src": "/assets/img/stickers/s172.webp",
+  "bron": "12-2-11"
+ },
+ {
+  "id": "s173",
+  "naam": "Expeditie",
+  "src": "/assets/img/stickers/s173.webp",
+  "bron": "12-2-12"
+ },
+ {
+  "id": "s174",
+  "naam": "Expeditie",
+  "src": "/assets/img/stickers/s174.webp",
+  "bron": "12-2-13"
  }
 ]
