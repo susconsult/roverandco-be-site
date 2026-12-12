@@ -499,11 +499,13 @@ function teken(){{var vandaag=new Date();vandaag.setHours(0,0,0,0);lijst.textCon
     var sub=el("div","kal-sub");sub.append(el("b","",a.org||a.club));sub.append(" · "+a.plaats);
     if(a.einde&&a.einde!==a.datum){{var e=d(a.einde);sub.append(" · "+dt.getDate()+" "+KORT[dt.getMonth()]+" – "+e.getDate()+" "+KORT[e.getMonth()])}}
     mid.append(sub);
-    if(a.info){{var inf=el("p","kal-info",a.info);inf.hidden=true;mid.append(inf);r.classList.add("klap");r.tabIndex=0;r.setAttribute("aria-expanded","false");
-      var klap=function(ev){{if(ev.target.closest("a"))return;if(ev.type==="keydown"&&ev.key!=="Enter"&&ev.key!==" ")return;if(ev.type==="keydown")ev.preventDefault();inf.hidden=!inf.hidden;r.classList.toggle("open",!inf.hidden);r.setAttribute("aria-expanded",String(!inf.hidden))}};
+    if(a.info||a.link){{var inf=el("div","kal-open");if(a.info)inf.append(el("p","kal-info",a.info));
+      if(a.link){{var ln=el("a","kal-meer",a.ons?"Info en inschrijven →":"Naar de site van "+a.club+" ↗");ln.href=a.link;if(!a.ons){{ln.rel="noopener";ln.target="_blank"}}inf.append(ln)}}
+      inf.hidden=true;mid.append(inf);r.classList.add("klap");r.tabIndex=0;r.setAttribute("aria-expanded","false");
+      var klap=function(ev){{if(ev.target.closest("a"))return;if(ev.type==="keydown"&&ev.key!=="Enter"&&ev.key!==" ")return;if(ev.type==="keydown")ev.preventDefault();var dicht=inf.hidden;lijst.querySelectorAll(".kal-rij.open").forEach(function(o){{if(o!==r){{o.classList.remove("open");o.setAttribute("aria-expanded","false");o.querySelector(".kal-open").hidden=true}}}});inf.hidden=!dicht;r.classList.toggle("open",!inf.hidden);r.setAttribute("aria-expanded",String(!inf.hidden))}};
       r.addEventListener("click",klap);r.addEventListener("keydown",klap)}}
-    r.append(dag,mid);
-    if(a.link){{var ln=el("a","kal-meer",a.ons?"Inschrijven →":"Meer info ↗");ln.href=a.link;if(!a.ons){{ln.rel="noopener";ln.target="_blank"}}r.append(ln)}}
+    var pijl=el("span","kal-pijl");pijl.setAttribute("aria-hidden","true");
+    r.append(dag,mid);if(a.info||a.link)r.append(pijl);
     grid.append(r);n++}});
   if(!n)lijst.append(el("p","note","Geen activiteiten gevonden."));document.getElementById("kf-n").textContent=n+(n===1?" activiteit":" activiteiten")}}
 function maanden(){{var sel=document.getElementById("kf-maand"),v=sel.value,vd=new Date(),nu=vd.getFullYear()+"-"+String(vd.getMonth()+1).padStart(2,"0"),m={{}};
