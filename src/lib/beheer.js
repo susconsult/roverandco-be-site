@@ -45,6 +45,13 @@ function cookie(request, naam) {
 }
 
 async function wie(request, env) {
+  // Beheerder kijkt via "Bekijk als dit lid" mee als een lid met een rol: toon het beheer zoals dat lid het ziet (alleen kijken).
+  const meekijk = await huidigLid(request, env).catch(() => null);
+  if (meekijk?.bekijkAls) {
+    const email = String(meekijk.email).toLowerCase();
+    const rol = await rolVan(env, email);
+    return rol ? { email, rol, alsLid: true } : null;
+  }
   const token = cookie(request, COOKIE);
   const r = token && /^[a-f0-9]{64}$/.test(token)
     ? await env.SHOP_DB.prepare("SELECT email, verloopt FROM beheer_sessies WHERE token_hash = ?").bind(await hash(token)).first() : null;
@@ -403,6 +410,11 @@ export async function beheer(request, env, url) {
     return new Response(null, { status: 303, headers: { location: "/beheer", "cache-control": "no-store", "set-cookie": `${ALS}=${url.searchParams.get("rol")}; Path=/beheer; Max-Age=3600; HttpOnly; Secure; SameSite=Lax` } });
   if (p === "/beheer/bekijk-stop")
     return new Response(null, { status: 303, headers: { location: "/beheer/leden", "cache-control": "no-store", "set-cookie": `${ALS}=; Path=/beheer; Max-Age=0; HttpOnly; Secure; SameSite=Lax` } });
+  if (echt.alsLid) {
+    // De rode balk komt al uit src/worker.ts (Bekijk als lid).
+    if (request.method !== "GET") return html("Je bekijkt het beheer als een lid: alleen kijken.", 403);
+    return beheerRoute(request, env, url, echt);
+  }
   const als = echt.rol === "admin" ? cookie(request, ALS) : null;
   if (als && ALS_ROLLEN[als]) {
     if (request.method !== "GET") return metAlsBalk(html("Je bekijkt het beheer als een andere rol: alleen kijken.", 403), als);
@@ -413,9 +425,9 @@ export async function beheer(request, env, url) {
 
 const ALS = "rc_beheer_als";
 const ALS_ROLLEN = { verkoop: "Verkoop", bestuur: "Bestuur", financien: "Financiën" };
-async function metAlsBalk(res, als) {
+async function metAlsBalk(res, als, stop = "/beheer/bekijk-stop") {
   if (!res || !(res.headers.get("content-type") || "").includes("text/html")) return res;
-  const balk = `<div style="position:sticky;top:0;z-index:100;background:#a32d2d;color:#fff;padding:10px 16px;font:600 14px/1.4 system-ui,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap">Je bekijkt het beheer als <b>${ALS_ROLLEN[als]}</b> (alleen kijken)<a href="/beheer/bekijk-stop" style="color:#fff;margin-left:auto;text-decoration:underline">Stoppen</a></div>`;
+  const balk = `<div style="position:sticky;top:0;z-index:100;background:#a32d2d;color:#fff;padding:10px 16px;font:600 14px/1.4 system-ui,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap">Je bekijkt het beheer als <b>${ALS_ROLLEN[als] || "admin"}</b> (alleen kijken)<a href="${stop}" style="color:#fff;margin-left:auto;text-decoration:underline">Stoppen</a></div>`;
   const t = await res.text();
   const h = new Headers(res.headers); h.delete("content-length");
   return new Response(t.includes("<main>") ? t.replace("<main>", balk + "<main>") : balk + t, { status: res.status, headers: h });

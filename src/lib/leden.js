@@ -688,7 +688,7 @@ export async function leden(request, env, url) {
     const lid = await huidigLid(request, env);
     return new Response(JSON.stringify(lid ? { ingelogd: true, gebruikersnaam: lid.gebruikersnaam, naam: lid.naam, email: lid.email, telefoon: lid.telefoon, straat: lid.straat, postcode: lid.postcode, gemeente: lid.gemeente, land: lid.land,
       wagen: await env.SHOP_DB.prepare("SELECT type, bouwjaar FROM lid_wagens WHERE lid_id = ? ORDER BY volgorde, id LIMIT 1").bind(lid.id).first().then((w) => w ? [w.type, w.bouwjaar].filter(Boolean).join(", ") : null).catch(() => null),
-      beheerder: !!lid.beheerder, beheer: !!lid.beheerder || (!lid.bekijkAls && !!lid.bevestigd_op && !!(await env.SHOP_DB.prepare("SELECT 1 FROM beheer_rollen WHERE email = ?").bind(String(lid.email).toLowerCase()).first().catch(() => null))), kassa: !!(lid.kassa || lid.beheerder), meldingen: await aantalOngelezen(env, lid.id) } : { ingelogd: false }),
+      beheerder: !!lid.beheerder, beheer: !!lid.beheerder || (!!lid.bevestigd_op && !!(await env.SHOP_DB.prepare("SELECT 1 FROM beheer_rollen WHERE email = ?").bind(String(lid.email).toLowerCase()).first().catch(() => null))), kassa: !!(lid.kassa || lid.beheerder), meldingen: await aantalOngelezen(env, lid.id) } : { ingelogd: false }),
       { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
   }
   if (p !== "/account" && !p.startsWith("/account/")) return null;
