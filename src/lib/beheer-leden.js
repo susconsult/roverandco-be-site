@@ -7,6 +7,7 @@ import { esc, pagina } from "./beheer.js";
 import { naar as naarMet } from "./sjabloon.js";
 import { stuurWachtwoordLink, stuurBevestiging, startBekijkAls } from "./leden.js";
 import { log, opruimen, LOG_DAGEN } from "./log.js";
+const db0 = (env) => env.SHOP_DB;
 import { anonimiseer } from "./anoniem.js";
 
 const naar = (pad) => new Response(null, { status: 303, headers: { location: pad, "cache-control": "no-store" } });
@@ -86,6 +87,13 @@ async function detail(id, env, email, melding = "") {
   const postAantal = (await env.SHOP_DB.prepare("SELECT COUNT(*) n FROM forum_berichten WHERE lid_id = ? AND verwijderd = 0").bind(l.id).first()).n;
   const knop = (actie, label, { rood = false, bevestig = "" } = {}) => `<form method="post" action="/beheer/leden/${l.id}"${bevestig ? ` onsubmit="return confirm('${esc(bevestig)}')"` : ""}><input type="hidden" name="actie" value="${actie}"><button type="submit" class="${rood ? "rood" : "knop licht"}">${label}</button></form>`;
   const weg = !!l.verwijderd_op;
+  const vast = (env.BEHEER_EMAILS || "pieter@roverandco.be").toLowerCase().split(",").map((x) => x.trim()).includes(String(l.email).toLowerCase());
+  const rol = vast ? "admin" : (await db0(env).prepare("SELECT rol FROM beheer_rollen WHERE email = ?").bind(String(l.email).toLowerCase()).first().catch(() => null))?.rol || "";
+  const ROLLEN = [["", "Geen toegang"], ["verkoop", "Verkoop – bestellingen en inschrijvingen bekijken"], ["financien", "Financiën – Viva → Penningmeester zien en boeken"], ["bestuur", "Bestuur – Viva → Penningmeester alleen zien"]];
+  const toegang = weg ? "" : `<div class="kaart"><h2>Toegang tot beheer</h2>${vast
+    ? "<p>Beheerder: ziet en doet alles (vast ingesteld).</p>"
+    : `<p>Met een rol ziet dit lid na het inloggen met zijn gewone account de link <b>Beheer</b> in zijn accountmenu.${l.bevestigd_op ? "" : " <b>Let op:</b> het mailadres is nog niet bevestigd, tot dan werkt de toegang niet."}</p>
+<form method="post" action="/beheer/leden/${l.id}" class="acties"><input type="hidden" name="actie" value="rol"><select name="rol">${ROLLEN.map(([k, t]) => `<option value="${k}" ${k === rol ? "selected" : ""}>${esc(t)}</option>`).join("")}</select><button type="submit">Bewaren</button>${rol ? ` <a class="knop licht" href="/beheer/bekijk-als?rol=${esc(rol)}">Bekijk beheer als dit lid</a>` : ""}</form>`}</div>`;
   const melden = melding ? `<div class="${melding.startsWith("!") ? "melding-fout" : "melding-ok"}">${esc(melding.replace(/^!/, ""))}</div>` : "";
   return pagina(l.gebruikersnaam || l.email, `${STIJL}${hoofdTabs("leden")}
 <p><a href="/beheer/leden">← Alle leden</a></p>${melden}
@@ -102,6 +110,7 @@ ${l.kassa ? knop("kassa-uit", "Scanrechten intrekken") : knop("kassa-aan", "Scan
 ${l.geblokkeerd ? knop("deblokkeer", "Deblokkeren") : knop("blokkeer", "Blokkeren", { rood: true, bevestig: "Dit lid blokkeren? Inloggen lukt dan niet meer." })}
 ${knop("anoniem", "Account verwijderen", { rood: true, bevestig: "Account anoniem maken? Naam, e-mail, telefoon, Land Rovers en profielfoto worden gewist. Forumberichten blijven staan als 'verwijderd lid', bestellingen blijven voor de boekhouding. Dit kan niet ongedaan worden." })}
 </div>`}</div>
+${toegang}
 ${weg ? "" : `<div class="kaart"><h2>Gegevens</h2><form method="post" action="/beheer/leden/${l.id}"><input type="hidden" name="actie" value="gegevens">
 <div class="form-grid"><div><label>Gebruikersnaam</label><input name="gebruikersnaam" value="${esc(l.gebruikersnaam || "")}" maxlength="20"></div>
 <div><label>E-mailadres</label><input name="email" type="email" value="${esc(l.email)}" maxlength="160"><small>Bij een nieuw adres moet het lid dat opnieuw bevestigen.</small></div>
@@ -174,11 +183,21 @@ async function actie(request, env, url, id, email) {
     if (!wat.length) return detail(id, env, email, "Niets gewijzigd.");
     await log(env, l.id, "beheer", `Gegevens aangepast door beheer: ${wat.join("; ")}`);
     if (nieuwMail) {
+      await db.prepare("UPDATE beheer_rollen SET email = ? WHERE email = ?").bind(w.email, String(l.email).toLowerCase()).run().catch(() => {});
       await db.prepare("DELETE FROM lid_sessies WHERE lid_id = ?").bind(l.id).run();
       await stuurBevestiging(env, url.origin, { ...l, email: w.email, gebruikersnaam: w.gebruikersnaam || l.gebruikersnaam });
       return detail(id, env, email, `Bewaard. Er ging een bevestigingsmail naar ${w.email}; tot dan staat het adres als niet bevestigd.`);
     }
     return detail(id, env, email, "Bewaard.");
+  }
+  if (a === "rol") {
+    const nieuw = ["verkoop", "financien", "bestuur"].includes(String(f.get("rol"))) ? String(f.get("rol")) : "";
+    const adres = String(l.email).toLowerCase();
+    await db.prepare("CREATE TABLE IF NOT EXISTS beheer_rollen (email TEXT PRIMARY KEY, rol TEXT NOT NULL, door TEXT, aangemaakt TEXT NOT NULL)").run();
+    if (nieuw) await db.prepare("INSERT INTO beheer_rollen (email, rol, door, aangemaakt) VALUES (?, ?, ?, ?) ON CONFLICT(email) DO UPDATE SET rol = excluded.rol, door = excluded.door").bind(adres, nieuw, email, new Date().toISOString()).run();
+    else await db.prepare("DELETE FROM beheer_rollen WHERE email = ?").bind(adres).run();
+    await log(env, l.id, "beheer", nieuw ? `Beheertoegang: rol ${nieuw} (door ${email})` : `Beheertoegang ingetrokken (door ${email})`);
+    return detail(id, env, email, nieuw ? "Toegang bewaard. Dit lid ziet nu Beheer in zijn accountmenu." : "Geen toegang meer tot het beheer.");
   }
   if (a === "bekijk") {
     await log(env, l.id, "beheer", `Beheer (${email}) bekijkt de site als dit lid (alleen lezen, 1 uur)`);

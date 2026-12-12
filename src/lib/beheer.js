@@ -14,6 +14,7 @@ import { zetOnderhoud } from "./onderhoud.js";
 import { beheerLeden, hoofdTabs, thuis } from "./beheer-leden.js";
 import { naarWolf, wolfInfo, zetWolf } from "./wolf.js";
 import { beheerViva, vivaTabellen } from "./viva-pm.js";
+import { huidigLid } from "./leden.js";
 
 const html = (body, status = 200, extra = {}) => new Response(body, {
   status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow", ...extra },
@@ -45,9 +46,16 @@ function cookie(request, naam) {
 
 async function wie(request, env) {
   const token = cookie(request, COOKIE);
-  if (!token || !/^[a-f0-9]{64}$/.test(token)) return null;
-  const r = await env.SHOP_DB.prepare("SELECT email, verloopt FROM beheer_sessies WHERE token_hash = ?").bind(await hash(token)).first();
-  if (!r || r.verloopt < Date.now()) return null;
+  const r = token && /^[a-f0-9]{64}$/.test(token)
+    ? await env.SHOP_DB.prepare("SELECT email, verloopt FROM beheer_sessies WHERE token_hash = ?").bind(await hash(token)).first() : null;
+  if (!r || r.verloopt < Date.now()) {
+    // Eén login: wie op de site ingelogd is met een bevestigd account en een rol heeft, komt ook in het beheer.
+    const lid = await huidigLid(request, env).catch(() => null);
+    if (!lid || lid.bekijkAls || !lid.bevestigd_op) return null;
+    const email = String(lid.email).toLowerCase();
+    const rol = await rolVan(env, email);
+    return rol ? { email, rol } : null;
+  }
   const rol = await rolVan(env, r.email);
   if (!rol) return null;
   return { email: r.email, rol };
@@ -394,7 +402,7 @@ export async function beheer(request, env, url) {
   if (p === "/beheer/bekijk-als" && echt.rol === "admin" && ALS_ROLLEN[url.searchParams.get("rol")])
     return new Response(null, { status: 303, headers: { location: "/beheer", "cache-control": "no-store", "set-cookie": `${ALS}=${url.searchParams.get("rol")}; Path=/beheer; Max-Age=3600; HttpOnly; Secure; SameSite=Lax` } });
   if (p === "/beheer/bekijk-stop")
-    return new Response(null, { status: 303, headers: { location: "/beheer/viva/instellingen#rollen", "cache-control": "no-store", "set-cookie": `${ALS}=; Path=/beheer; Max-Age=0; HttpOnly; Secure; SameSite=Lax` } });
+    return new Response(null, { status: 303, headers: { location: "/beheer/leden", "cache-control": "no-store", "set-cookie": `${ALS}=; Path=/beheer; Max-Age=0; HttpOnly; Secure; SameSite=Lax` } });
   const als = echt.rol === "admin" ? cookie(request, ALS) : null;
   if (als && ALS_ROLLEN[als]) {
     if (request.method !== "GET") return metAlsBalk(html("Je bekijkt het beheer als een andere rol: alleen kijken.", 403), als);
