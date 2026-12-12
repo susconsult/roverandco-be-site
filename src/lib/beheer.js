@@ -198,7 +198,10 @@ export const icoon = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[n] 
 export const pagina = (titel, inhoud, email, rol = "admin") => {
   const aan = (inhoud.match(/<!--aan:([a-z]+)-->/) || [])[1] || "";
   // Wie geen beheerder is (rol financien/bestuur), ziet alleen de groep Financiën.
-  const menu = (rol === "admin" ? MENU : MENU.filter(([g]) => g === "Financiën")).map(([groep, items]) => `${groep ? `<div class="zb-groep">${groep}</div>` : ""}${items.map(([k, label, href, ic, teller]) =>
+  const zicht = rol === "admin" ? MENU
+    : rol === "verkoop" ? [["Verkoop", MENU.find(([g]) => g === "Verkoop")[1].filter(([k]) => k === "bestelling" || k === "inschrijving")]]
+    : MENU.filter(([g]) => g === "Financiën");
+  const menu = zicht.map(([groep, items]) => `${groep ? `<div class="zb-groep">${groep}</div>` : ""}${items.map(([k, label, href, ic, teller]) =>
     `<a href="${href}" class="${k === aan ? "aan" : ""}">${icoon(ic)}<span>${label}</span>${teller ? `<b class="teller" data-teller="${teller}" hidden></b>` : ""}</a>`).join("")}`).join("");
   return html(`<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="robots" content="noindex,nofollow"><title>${esc(titel)} – Beheer Rover &amp; Co</title><link rel="icon" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><style>${STIJL}</style></head><body${email ? ' class="met-zb"' : ""}>
@@ -227,7 +230,7 @@ const FILTERS = {
   alle: "1=1",
 };
 
-async function lijst(url, env, email) {
+async function lijst(url, env, email, rol = "admin") {
   const soort = url.searchParams.get("soort") === "inschrijving" ? "inschrijving" : "bestelling";
   const filter = FILTERS[url.searchParams.get("filter")] ? url.searchParams.get("filter") : "echt";
   const zoek = (url.searchParams.get("q") || "").trim().slice(0, 80);
@@ -262,10 +265,10 @@ ${hoofdTabs(soort)}
 <form class="filter" method="get" action="/beheer"><input type="hidden" name="soort" value="${soort}"><input type="hidden" name="filter" value="${filter}">
 <input name="q" placeholder="Zoek naam, e-mail, nummer" value="${esc(zoek)}">
 <select name="activiteit"><option value="">Alle activiteiten</option>${acts.map((a) => `<option ${a.activiteit === act ? "selected" : ""}>${esc(a.activiteit)}</option>`).join("")}</select>
-<button>Zoeken</button><a class="knop licht" href="${esc("/beheer/export.csv?" + new URLSearchParams({ soort, filter, ...(zoek ? { q: zoek } : {}), ...(act ? { activiteit: act } : {}) }))}">Excel (CSV)</a></form>
+<button>Zoeken</button>${rol !== "admin" ? "" : `<a class="knop licht" href="${esc("/beheer/export.csv?" + new URLSearchParams({ soort, filter, ...(zoek ? { q: zoek } : {}), ...(act ? { activiteit: act } : {}) }))}">Excel (CSV)</a>`}</form>
 <div class="som"><div>Aantal<b>${rijen.length}</b></div><div>Totaal<b>${eur(totaal)}</b></div></div>
 ${rijen.length ? `<table><thead><tr><th>Datum</th><th>Nummer</th><th>Klant</th>${soort === "inschrijving" ? '<th class="mob">Activiteit</th>' : ""}<th class="mob">Wat</th><th>Totaal</th><th>Status</th></tr></thead><tbody>${lijnen}</tbody></table>`
-  : '<div class="kaart leeg">Nog niets hier.</div>'}`, email);
+  : '<div class="kaart leeg">Nog niets hier.</div>'}`, email, rol);
 }
 
 /* ---------------- detail ---------------- */
@@ -290,7 +293,7 @@ function artikelFotos(d) {
 }
 const watFotos = (d) => { const f = [...new Set(regels(d).map((a) => productFoto(a.naam)).filter(Boolean))].slice(0, 4); return f.length ? `<span class="wat-fotos">${f.map((u) => `<img src="${u}" alt="" loading="lazy">`).join("")}</span>` : ""; };
 
-async function detail(nummer, env, email, melding = "") {
+async function detail(nummer, env, email, melding = "", rol = "admin") {
   const r = await env.SHOP_DB.prepare("SELECT * FROM registraties WHERE nummer = ?").bind(nummer).first();
   if (!r) return pagina("Niet gevonden", '<div class="kaart leeg">Niet gevonden. <a href="/beheer">Terug</a></div>', email);
   let d = {}; try { d = JSON.parse(r.data); } catch {}
@@ -308,22 +311,22 @@ ${melding ? `<div class="kaart">${esc(melding)}</div>` : ""}
 ${inhoud}<dt>Totaal</dt><dd><b>${eur(r.totaal)}</b></dd>${d.opmerking ? `<dt>Opmerking klant</dt><dd><pre>${esc(d.opmerking)}</pre></dd>` : ""}
 <dt>Viva ordercode</dt><dd>${esc(r.viva_ordercode || "–")}</dd><dt>Transactie</dt><dd>${esc(r.transactie || "–")}</dd><dt>Betaald op</dt><dd>${datum(r.betaald_op) || "–"}</dd>
 <dt>Mail klant</dt><dd>${esc(r.mail_klant || "–")}</dd>${r.soort === "inschrijving" ? `<dt>Ticket</dt><dd>${r.gescand_op ? `gescand op ${esc(new Date(r.gescand_op).toLocaleString("nl-BE", { timeZone: "Europe/Brussels" }))}` : r.ticket ? "nog niet gescand" : "nog geen ticket"}</dd>` : ""}</dl></div>
-${r.soort === "bestelling" ? await wolfBlok(env, r) : ""}
-<form class="kaart" method="post" action="/beheer/r/${esc(r.nummer)}"><h2>Status en notitie</h2>
+${r.soort === "bestelling" ? await wolfBlok(env, r, rol) : ""}
+${rol !== "admin" ? "" : `<form class="kaart" method="post" action="/beheer/r/${esc(r.nummer)}"><h2>Status en notitie</h2>
 <p><label>Status<br><select name="status">${[...new Set([r.status, ...STATUSSEN])].map((s) => `<option ${s === r.status ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></label></p>
 <p><label>Interne notitie<br><textarea name="notitie" rows="3" style="width:100%">${esc(r.notitie || "")}</textarea></label></p>
-<button>Opslaan</button></form>`, email);
+<button>Opslaan</button></form>`}`, email, rol);
 }
 
 // Stand bij Wolf Workwear (zie wolf.js) + knop om een bestelling (nog eens) door te sturen.
-async function wolfBlok(env, r) {
+async function wolfBlok(env, r, rol = "admin") {
   const o = await wolfInfo(env, r.nummer).catch(() => null);
   const dagen = o ? Math.floor((Date.now() - new Date(o.gestuurd_op).getTime()) / 86400_000) : 0;
   const stand = !o ? (r.afgehandeld ? "Niet via Wolf (afgehandeld)." : "Nog niet naar Wolf gestuurd.")
     : o.status === "verzonden" ? `Verzonden met ${esc(o.vervoerder)} · track &amp; trace <b>${esc(o.tt)}</b> · ${datum(o.klaar_op)}`
     : o.status === "klaar" ? `Ligt klaar in Ham · ${datum(o.klaar_op)}`
     : `<b style="color:${dagen >= 14 ? "#a32d2d" : "inherit"}">Open bij Wolf sinds ${dagen} ${dagen === 1 ? "dag" : "dagen"}</b> · ${o.herinneringen} herinnering(en)`;
-  const knop = !o && r.status === "Betaald" && !r.test && !r.afgehandeld
+  const knop = rol === "admin" && !o && r.status === "Betaald" && !r.test && !r.afgehandeld
     ? `<form method="post" action="/beheer/r/${esc(r.nummer)}" style="margin-top:10px"><input type="hidden" name="actie" value="wolf"><button>Naar Wolf sturen</button></form>` : "";
   return `<div class="kaart"><h2>Wolf Workwear</h2><p style="margin:0">${stand}</p>${knop}</div>`;
 }
@@ -391,6 +394,15 @@ export async function beheer(request, env, url) {
     // Alleen formulieren van het beheer zelf.
     const origin = request.headers.get("origin");
     if (origin && origin !== url.origin) return html("Geweigerd.", 403);
+  }
+  // Rol verkoop: alleen bestellingen en inschrijvingen bekijken (geen scan, geen beheer, niets aanpassen).
+  if (w.rol === "verkoop") {
+    if (request.method !== "GET") return html("Je mag alleen kijken.", 403);
+    if ((p === "/beheer" || p === "/beheer/") && !url.searchParams.get("soort")) return new Response(null, { status: 303, headers: { location: "/beheer?soort=bestelling", "cache-control": "no-store" } });
+    if (p === "/beheer" || p === "/beheer/") return lijst(url, env, w.email, "verkoop");
+    const mv = p.match(/^\/beheer\/r\/([A-Z]{2}-[A-Z0-9]{4,12}(?:-[A-Z0-9]{1,6})?)$/);
+    if (mv) return detail(mv[1], env, w.email, "", "verkoop");
+    return html("Je hebt hier geen toegang.", 403);
   }
   // Geen beheerder (rol financien/bestuur): alleen Viva → Penningmeester.
   if (w.rol !== "admin") {

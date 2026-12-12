@@ -452,7 +452,7 @@ export async function walletCron(env) {
 /* ---------------- beheer: /beheer/viva ---------------- */
 
 const KAN_BOEKEN = (rol) => rol === "admin" || rol === "financien";
-const ROLNAAM = { financien: "Financiën (zien en boeken)", bestuur: "Bestuur (alleen zien)" };
+const ROLNAAM = { financien: "Financiën (zien en boeken)", bestuur: "Bestuur (alleen zien)", verkoop: "Verkoop (bestellingen en inschrijvingen bekijken)" };
 
 function badge(s) { const [t, k] = STATUS[s] || [s, ""]; return `<span class="badge ${k}">${esc(t)}</span>`; }
 
