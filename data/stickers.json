@@ -138,12 +138,6 @@
   "bron": "03-2-01"
  },
  {
-  "id": "s047",
-  "naam": "Girls & Defenders",
-  "src": "/assets/img/stickers/s047.webp",
-  "bron": "03-2-02"
- },
- {
   "id": "s048",
   "naam": "Girls & Defenders",
   "src": "/assets/img/stickers/s048.webp",
@@ -186,12 +180,6 @@
   "bron": "04-1-04"
  },
  {
-  "id": "s055",
-  "naam": "Propaganda",
-  "src": "/assets/img/stickers/s055.webp",
-  "bron": "04-2-01"
- },
- {
   "id": "s056",
   "naam": "Propaganda",
   "src": "/assets/img/stickers/s056.webp",
@@ -232,30 +220,6 @@
   "naam": "Japanse golf",
   "src": "/assets/img/stickers/s062.webp",
   "bron": "05-1-04"
- },
- {
-  "id": "s063",
-  "naam": "Japanse golf",
-  "src": "/assets/img/stickers/s063.webp",
-  "bron": "05-2-01"
- },
- {
-  "id": "s064",
-  "naam": "Japanse golf",
-  "src": "/assets/img/stickers/s064.webp",
-  "bron": "05-2-02"
- },
- {
-  "id": "s065",
-  "naam": "Japanse golf",
-  "src": "/assets/img/stickers/s065.webp",
-  "bron": "05-2-03"
- },
- {
-  "id": "s066",
-  "naam": "Japanse golf",
-  "src": "/assets/img/stickers/s066.webp",
-  "bron": "05-2-04"
  },
  {
   "id": "s067",
@@ -396,12 +360,6 @@
   "bron": "08-2-03"
  },
  {
-  "id": "s090",
-  "naam": "Old school tattoo",
-  "src": "/assets/img/stickers/s090.webp",
-  "bron": "08-2-04"
- },
- {
   "id": "s091",
   "naam": "Waarschuwingsborden",
   "src": "/assets/img/stickers/s091.webp",
@@ -426,12 +384,6 @@
   "bron": "09-1-04"
  },
  {
-  "id": "s095",
-  "naam": "Waarschuwingsborden",
-  "src": "/assets/img/stickers/s095.webp",
-  "bron": "09-2-01-1"
- },
- {
   "id": "s096",
   "naam": "Waarschuwingsborden",
   "src": "/assets/img/stickers/s096.webp",
@@ -442,12 +394,6 @@
   "naam": "Waarschuwingsborden",
   "src": "/assets/img/stickers/s097.webp",
   "bron": "09-2-01-3"
- },
- {
-  "id": "s098",
-  "naam": "Waarschuwingsborden",
-  "src": "/assets/img/stickers/s098.webp",
-  "bron": "09-2-01-4"
  },
  {
   "id": "s099",
@@ -478,12 +424,6 @@
   "naam": "Día de los Muertos",
   "src": "/assets/img/stickers/s103.webp",
   "bron": "10-2-01"
- },
- {
-  "id": "s104",
-  "naam": "Día de los Muertos",
-  "src": "/assets/img/stickers/s104.webp",
-  "bron": "10-2-02"
  },
  {
   "id": "s105",
@@ -540,30 +480,6 @@
   "bron": "12-1-07"
  },
  {
-  "id": "s162",
-  "naam": "Expeditie",
-  "src": "/assets/img/stickers/s162.webp",
-  "bron": "12-1-08"
- },
- {
-  "id": "s163",
-  "naam": "Expeditie",
-  "src": "/assets/img/stickers/s163.webp",
-  "bron": "12-1-09"
- },
- {
-  "id": "s164",
-  "naam": "Expeditie",
-  "src": "/assets/img/stickers/s164.webp",
-  "bron": "12-1-10"
- },
- {
-  "id": "s165",
-  "naam": "Expeditie",
-  "src": "/assets/img/stickers/s165.webp",
-  "bron": "12-1-11"
- },
- {
   "id": "s166",
   "naam": "Expeditie",
   "src": "/assets/img/stickers/s166.webp",
@@ -580,41 +496,5 @@
   "naam": "Expeditie",
   "src": "/assets/img/stickers/s168.webp",
   "bron": "12-2-07"
- },
- {
-  "id": "s169",
-  "naam": "Expeditie",
-  "src": "/assets/img/stickers/s169.webp",
-  "bron": "12-2-08"
- },
- {
-  "id": "s170",
-  "naam": "Expeditie",
-  "src": "/assets/img/stickers/s170.webp",
-  "bron": "12-2-09"
- },
- {
-  "id": "s171",
-  "naam": "Expeditie",
-  "src": "/assets/img/stickers/s171.webp",
-  "bron": "12-2-10"
- },
- {
-  "id": "s172",
-  "naam": "Expeditie",
-  "src": "/assets/img/stickers/s172.webp",
-  "bron": "12-2-11"
- },
- {
-  "id": "s173",
-  "naam": "Expeditie",
-  "src": "/assets/img/stickers/s173.webp",
-  "bron": "12-2-12"
- },
- {
-  "id": "s174",
-  "naam": "Expeditie",
-  "src": "/assets/img/stickers/s174.webp",
-  "bron": "12-2-13"
  }
 ]
