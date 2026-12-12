@@ -234,12 +234,6 @@
   "bron": "06-1-02"
  },
  {
-  "id": "s069",
-  "naam": "India truck art",
-  "src": "/assets/img/stickers/s069.webp",
-  "bron": "06-1-03"
- },
- {
   "id": "s070",
   "naam": "India truck art",
   "src": "/assets/img/stickers/s070.webp",
@@ -496,5 +490,173 @@
   "naam": "Expeditie",
   "src": "/assets/img/stickers/s168.webp",
   "bron": "12-2-07"
+ },
+ {
+  "id": "n001",
+  "naam": "Mud. Rust. Repair. Repeat. (grunge skate)",
+  "src": "/assets/img/stickers/n001.webp",
+  "bron": "nieuw-grunge-skate"
+ },
+ {
+  "id": "n002",
+  "naam": "Mud is my love language (kawaii)",
+  "src": "/assets/img/stickers/n002.webp",
+  "bron": "nieuw-kawaii"
+ },
+ {
+  "id": "n003",
+  "naam": "Form follows mud (Bauhaus)",
+  "src": "/assets/img/stickers/n003.webp",
+  "bron": "nieuw-bauhaus"
+ },
+ {
+  "id": "n004",
+  "naam": "Overland Post (postzegel)",
+  "src": "/assets/img/stickers/n004.webp",
+  "bron": "nieuw-postzegel"
+ },
+ {
+  "id": "n005",
+  "naam": "Off the map (hoogtelijnen)",
+  "src": "/assets/img/stickers/n005.webp",
+  "bron": "nieuw-hoogtelijnen"
+ },
+ {
+  "id": "n006",
+  "naam": "Long way home (vaporwave)",
+  "src": "/assets/img/stickers/n006.webp",
+  "bron": "nieuw-vaporwave"
+ },
+ {
+  "id": "n007",
+  "naam": "Slow roads only (linosnede)",
+  "src": "/assets/img/stickers/n007.webp",
+  "bron": "nieuw-linosnede"
+ },
+ {
+  "id": "n008",
+  "naam": "The kid inside still wants mud",
+  "src": "/assets/img/stickers/n008.webp",
+  "bron": "nieuw-kinderkrabbel"
+ },
+ {
+  "id": "n009",
+  "naam": "Recon unit (stencil)",
+  "src": "/assets/img/stickers/n009.webp",
+  "bron": "nieuw-stencil"
+ },
+ {
+  "id": "n010",
+  "naam": "Far out, far off-road (70s)",
+  "src": "/assets/img/stickers/n010.webp",
+  "bron": "nieuw-psychedelisch"
+ },
+ {
+  "id": "n011",
+  "naam": "Assembled for adventure (blauwdruk)",
+  "src": "/assets/img/stickers/n011.webp",
+  "bron": "nieuw-blauwdruk"
+ },
+ {
+  "id": "n012",
+  "naam": "Kempen Overland (parkbadge)",
+  "src": "/assets/img/stickers/n012.webp",
+  "bron": "nieuw-nationaal-park"
+ },
+ {
+  "id": "n013",
+  "naam": "The mountain can wait (houtsnede)",
+  "src": "/assets/img/stickers/n013.webp",
+  "bron": "nieuw-japanse-houtsnede"
+ },
+ {
+  "id": "n014",
+  "naam": "Repaired, not replaced (emaillebord)",
+  "src": "/assets/img/stickers/n014.webp",
+  "bron": "nieuw-reclameplaat"
+ },
+ {
+  "id": "n015",
+  "naam": "Not a bloody Jeep",
+  "src": "/assets/img/stickers/n015.webp",
+  "bron": "nieuw-bloody-jeep"
+ },
+ {
+  "id": "n016",
+  "naam": "Honk if something falls off",
+  "src": "/assets/img/stickers/n016.webp",
+  "bron": "nieuw-honk"
+ },
+ {
+  "id": "n017",
+  "naam": "Mud Winch Club",
+  "src": "/assets/img/stickers/n017.webp",
+  "bron": "nieuw-mud-winch-club"
+ },
+ {
+  "id": "n018",
+  "naam": "The first rule of Winch Club",
+  "src": "/assets/img/stickers/n018.webp",
+  "bron": "nieuw-winch-club-rule"
+ },
+ {
+  "id": "n019",
+  "naam": "I don't need therapy",
+  "src": "/assets/img/stickers/n019.webp",
+  "bron": "nieuw-therapie"
+ },
+ {
+  "id": "n020",
+  "naam": "Keep distance, this car is my therapy",
+  "src": "/assets/img/stickers/n020.webp",
+  "bron": "nieuw-keep-distance"
+ },
+ {
+  "id": "n021",
+  "naam": "It's not rust, it's called patina",
+  "src": "/assets/img/stickers/n021.webp",
+  "bron": "nieuw-patina"
+ },
+ {
+  "id": "n022",
+  "naam": "Slow down, I'm overtaking a tractor",
+  "src": "/assets/img/stickers/n022.webp",
+  "bron": "nieuw-tractor"
+ },
+ {
+  "id": "n023",
+  "naam": "Aerodynamics of a garden shed",
+  "src": "/assets/img/stickers/n023.webp",
+  "bron": "nieuw-tuinhuis"
+ },
+ {
+  "id": "n024",
+  "naam": "0–100: eventually",
+  "src": "/assets/img/stickers/n024.webp",
+  "bron": "nieuw-0-100"
+ },
+ {
+  "id": "n025",
+  "naam": "If you can read this, the trailer fell off",
+  "src": "/assets/img/stickers/n025.webp",
+  "bron": "nieuw-trailer"
+ },
+ {
+  "id": "n026",
+  "naam": "Diff lock engaged. Brain disengaged.",
+  "src": "/assets/img/stickers/n026.webp",
+  "bron": "nieuw-diff-lock"
+ },
+ {
+  "id": "n027",
+  "naam": "One more puddle",
+  "src": "/assets/img/stickers/n027.webp",
+  "bron": "nieuw-plas"
+ },
+ {
+  "id": "n028",
+  "naam": "Spare parts and good intentions",
+  "src": "/assets/img/stickers/n028.webp",
+  "bron": "nieuw-spare-parts"
  }
 ]
