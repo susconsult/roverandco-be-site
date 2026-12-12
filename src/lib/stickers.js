@@ -113,8 +113,18 @@ async function stempagina(request, env, lid) {
 .sts-prijs{display:inline-block;background:#1F3B2A;color:#fff!important;border-radius:10px;padding:8px 12px;font-weight:600}
 .sts-teller{font-size:14px;color:#555;min-height:20px}
 .sts-stapel{position:relative;aspect-ratio:1/1;width:100%;max-width:min(100%,44vh);margin:0 auto;touch-action:none;user-select:none}
-.sts-kaart{position:absolute;inset:0;background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.14);display:flex;align-items:center;justify-content:center;padding:18px;will-change:transform;transition:transform .28s ease,opacity .28s ease}
-.sts-kaart img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+/* De kaart is de achterdeur van een Epsom Green Defender: gespoten plaat met klinknagels, de sticker er scheef op geplakt */
+.sts-kaart{position:absolute;inset:0;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25),inset 0 0 0 2px rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;padding:34px;will-change:transform;transition:transform .28s ease,opacity .28s ease;
+ background:
+  radial-gradient(circle at 14px 14px,#5d6e5f 0 3px,#22301f 3.5px,transparent 4.5px) 0 0/48px 48px repeat-y,
+  radial-gradient(circle at calc(100% - 14px) 14px,#5d6e5f 0 3px,#22301f 3.5px,transparent 4.5px) 0 0/100% 48px repeat-y,
+  linear-gradient(90deg,transparent 0 26px,rgba(0,0,0,.18) 26px 28px,rgba(255,255,255,.05) 28px 30px,transparent 30px calc(100% - 30px),rgba(255,255,255,.05) calc(100% - 30px) calc(100% - 28px),rgba(0,0,0,.18) calc(100% - 28px) calc(100% - 26px),transparent calc(100% - 26px)),
+  linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,0) 40%,rgba(0,0,0,.12)),
+  #34463A}
+.sts-kaart::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;mix-blend-mode:overlay;
+ background:repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 2px,transparent 2px 7px),repeating-linear-gradient(25deg,rgba(0,0,0,.08) 0 1px,transparent 1px 9px)}
+.sts-kaart img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none;transform:rotate(var(--scheef,-2deg));filter:drop-shadow(0 1px 0 rgba(0,0,0,.35)) drop-shadow(0 3px 4px rgba(0,0,0,.28))}
+.sts-kaart .nr{color:rgba(255,255,255,.55)!important}
 .sts-kaart.onder{transform:scale(.95) translateY(10px);opacity:.7}
 .sts-kaart .lab{position:absolute;top:18px;padding:6px 12px;border:3px solid;border-radius:8px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;opacity:0;font-size:20px;background:#fff}
 .sts-kaart .lab.ja{left:18px;color:#1F7A3A;border-color:#1F7A3A;transform:rotate(-12deg)}
@@ -158,6 +168,8 @@ async function stempagina(request, env, lid) {
     d.innerHTML = '<img alt="" draggable="false"><span class="lab ja">Ja</span><span class="lab nee">Nee</span><span class="lab mis">Misschien</span><span class="nr"></span>' + (mijn[s.id] === "misschien" ? '<span class="terug">Nog eens</span>' : "");
     d.querySelector("img").src = s.src; d.querySelector("img").alt = s.naam || "Sticker";
     d.querySelector(".nr").textContent = "Sticker " + nr(s.id);
+    let h = 0; for (const c of s.id) h = (h * 31 + c.charCodeAt(0)) % 997;
+    d.style.setProperty("--scheef", ((h % 9) - 4) * 0.8 + "deg");
     return d;
   }
   function toon() {
