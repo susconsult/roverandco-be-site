@@ -80,8 +80,10 @@ export async function stickerRanking(env) {
 
 async function stempagina(request, env, lid) {
   const inhoud = `<section class="sts">
-  <div class="sts-kop"><div class="eyebrow">Rover &amp; Co</div><h1>Kies onze stickers</h1>
-  <p>Swipe naar rechts als je hem wil, naar links als het niks is, naar boven voor misschien. Misschien komt op het einde nog eens terug. De top 10 wordt een echte stickerset.</p></div>
+  <div class="sts-kop"><h1><img class="sts-logo" src="/assets/img/stinder-logo.svg" alt="Stinder" width="818" height="186"><span class="sts-vh">Stinder, sticker tinder van Rover &amp; Co</span></h1>
+  <p class="sts-liefde">Onze true love hebben we allemaal al gevonden: onze Land Rover. Maar dat wil niet zeggen dat je niet kan swipen.</p>
+  <p>Rechts is ja, links is nee, naar boven is misschien. Misschien komt op het einde nog eens terug. De top 10 wordt een echte stickerset.</p>
+  <p class="sts-prijs">Door te stemmen maak je kans op het volledige stickerpakket, gratis.</p></div>
   <div class="sts-teller" id="sts-teller"></div>
   <div class="sts-stapel" id="sts-stapel"><div class="sts-laden">Even laden…</div></div>
   <div class="sts-knoppen" id="sts-knoppen">
@@ -102,9 +104,15 @@ async function stempagina(request, env, lid) {
 <style>
 .sts{max-width:520px;margin:0 auto;padding:24px 16px 40px;display:flex;flex-direction:column;gap:14px}
 .sts-kop h1{font-family:var(--titel,"Big Shoulders Display"),sans-serif;font-weight:900;text-transform:uppercase;font-size:clamp(34px,9vw,52px);line-height:.95;margin:4px 0 8px;color:#1F3B2A}
-.sts-kop p{margin:0;color:#444;line-height:1.45}
+.sts-kop p{margin:0 0 8px;color:#444;line-height:1.45}
+.sts-kop h1{margin:0 0 12px}
+.sts-logo{display:block;width:min(70%,300px);height:auto}
+@media (max-width:600px){.sts-kop p{font-size:15px}.sts-prijs{padding:6px 10px}}
+.sts-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sts-liefde{font-weight:600;color:#1F3B2A!important}
+.sts-prijs{display:inline-block;background:#1F3B2A;color:#fff!important;border-radius:10px;padding:8px 12px;font-weight:600}
 .sts-teller{font-size:14px;color:#555;min-height:20px}
-.sts-stapel{position:relative;aspect-ratio:1/1;width:100%;max-width:min(100%,52vh);margin:0 auto;touch-action:none;user-select:none}
+.sts-stapel{position:relative;aspect-ratio:1/1;width:100%;max-width:min(100%,44vh);margin:0 auto;touch-action:none;user-select:none}
 .sts-kaart{position:absolute;inset:0;background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.14);display:flex;align-items:center;justify-content:center;padding:18px;will-change:transform;transition:transform .28s ease,opacity .28s ease}
 .sts-kaart img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
 .sts-kaart.onder{transform:scale(.95) translateY(10px);opacity:.7}
@@ -230,6 +238,6 @@ async function stempagina(request, env, lid) {
   }).catch(() => { stapel.innerHTML = '<div class="sts-klaar"><p>Laden lukte niet. Probeer straks opnieuw.</p></div>'; });
 })();
 </script>`;
-  return sitePagina(env, request, { titel: "Kies onze stickers", desc: "Stem mee op de nieuwe Rover & Co stickers.", inhoud, pad: "/stickerstem", noindex: true, headers: { "cache-control": "no-store" } });
+  return sitePagina(env, request, { titel: "Stinder: kies onze stickers", desc: "Stem mee op de nieuwe Rover & Co stickers.", inhoud, pad: "/stickerstem", noindex: true, headers: { "cache-control": "no-store" } });
 }
 
