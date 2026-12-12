@@ -566,9 +566,9 @@ ${["uit", "voorstel", "automatisch"].map((m) => `<label style="display:block;mar
 </dl></div>
 <button>Bewaren</button></form>
 <form method="post" action="/beheer/viva/wallet" style="margin-top:12px"><button class="knop licht">Viva-rekening nu nakijken</button> <small>Gebeurt ook elke ochtend vanzelf.</small></form>
-<div class="kaart" style="margin-top:16px"><h2>Wie mag dit zien</h2>
-<p>Beheerders zien alles. Andere mensen krijgen hier een rol en loggen in op /beheer met een code per mail. Ze zien dan alleen deze pagina.</p>
-${rollen.length ? `<table><tbody>${rollen.map((r) => `<tr><td>${esc(r.email)}</td><td>${esc(ROLNAAM[r.rol] || r.rol)}</td><td><form method="post" action="/beheer/viva/rol"><input type="hidden" name="email" value="${esc(r.email)}"><button name="actie" value="weg" class="knop licht" onclick="return confirm('Toegang weghalen?')">Weghalen</button></form></td></tr>`).join("")}</tbody></table>` : "<p>Nog niemand.</p>"}
+<div class="kaart" id="rollen" style="margin-top:16px"><h2>Wie mag wat zien</h2>
+<p>Beheerders zien alles. Andere mensen krijgen hier een rol en loggen in op /beheer met een code per mail. Financiën en Bestuur zien alleen Viva → Penningmeester, Verkoop alleen de bestellingen en inschrijvingen. Met "Bekijk als" zie je het beheer zoals die persoon het ziet.</p>
+${rollen.length ? `<table><tbody>${rollen.map((r) => `<tr><td>${esc(r.email)}</td><td>${esc(ROLNAAM[r.rol] || r.rol)}</td><td style="white-space:nowrap"><a class="knop licht" href="/beheer/bekijk-als?rol=${esc(r.rol)}">Bekijk als</a> <form method="post" action="/beheer/viva/rol" style="display:inline"><input type="hidden" name="email" value="${esc(r.email)}"><button name="actie" value="weg" class="knop licht" onclick="return confirm('Toegang weghalen?')">Weghalen</button></form></td></tr>`).join("")}</tbody></table>` : "<p>Nog niemand.</p>"}
 <form method="post" action="/beheer/viva/rol" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
 <input type="email" name="email" placeholder="naam@roverandco.be" required style="min-width:240px">
 <select name="rol">${Object.entries(ROLNAAM).map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select>

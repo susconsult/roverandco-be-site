@@ -387,8 +387,34 @@ export async function beheer(request, env, url) {
   if (!env.SHOP_DB) return html("Database ontbreekt.", 500);
   if (p === "/beheer/login") return login(request, env, url);
   if (p === "/beheer/uitloggen") return uitloggen(request, env);
-  const w = await wie(request, env);
-  if (!w) return new Response(null, { status: 303, headers: { location: "/beheer/login", "cache-control": "no-store" } });
+  const echt = await wie(request, env);
+  if (!echt) return new Response(null, { status: 303, headers: { location: "/beheer/login", "cache-control": "no-store" } });
+
+  // "Bekijk als": een beheerder ziet het beheer zoals een andere rol het ziet (cookie, 1 uur, alleen kijken).
+  if (p === "/beheer/bekijk-als" && echt.rol === "admin" && ALS_ROLLEN[url.searchParams.get("rol")])
+    return new Response(null, { status: 303, headers: { location: "/beheer", "cache-control": "no-store", "set-cookie": `${ALS}=${url.searchParams.get("rol")}; Path=/beheer; Max-Age=3600; HttpOnly; Secure; SameSite=Lax` } });
+  if (p === "/beheer/bekijk-stop")
+    return new Response(null, { status: 303, headers: { location: "/beheer/viva/instellingen#rollen", "cache-control": "no-store", "set-cookie": `${ALS}=; Path=/beheer; Max-Age=0; HttpOnly; Secure; SameSite=Lax` } });
+  const als = echt.rol === "admin" ? cookie(request, ALS) : null;
+  if (als && ALS_ROLLEN[als]) {
+    if (request.method !== "GET") return metAlsBalk(html("Je bekijkt het beheer als een andere rol: alleen kijken.", 403), als);
+    return metAlsBalk(await beheerRoute(request, env, url, { ...echt, rol: als }), als);
+  }
+  return beheerRoute(request, env, url, echt);
+}
+
+const ALS = "rc_beheer_als";
+const ALS_ROLLEN = { verkoop: "Verkoop", bestuur: "Bestuur", financien: "Financiën" };
+async function metAlsBalk(res, als) {
+  if (!res || !(res.headers.get("content-type") || "").includes("text/html")) return res;
+  const balk = `<div style="position:sticky;top:0;z-index:100;background:#a32d2d;color:#fff;padding:10px 16px;font:600 14px/1.4 system-ui,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap">Je bekijkt het beheer als <b>${ALS_ROLLEN[als]}</b> (alleen kijken)<a href="/beheer/bekijk-stop" style="color:#fff;margin-left:auto;text-decoration:underline">Stoppen</a></div>`;
+  const t = await res.text();
+  const h = new Headers(res.headers); h.delete("content-length");
+  return new Response(t.includes("<main>") ? t.replace("<main>", balk + "<main>") : balk + t, { status: res.status, headers: h });
+}
+
+async function beheerRoute(request, env, url, w) {
+  const p = url.pathname;
 
   if (request.method === "POST") {
     // Alleen formulieren van het beheer zelf.
