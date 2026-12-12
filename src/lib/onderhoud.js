@@ -30,7 +30,7 @@ const OPEN = [
   /^\/account\/(inloggen|uitloggen|wachtwoord|wachtwoord-vergeten|bevestig|afmelden)$/,
   /^\/beheer(\/|$)/, /^\/scan(\/|$)/, /^\/api\/scan\//, /^\/planner(\/|$)/, /^\/wolf\//,
   /^\/api\/viva\/webhook$/, /^\/betaald\/?$/, /^\/betaling-mislukt(\.html)?$/,
-  /^\/products(\/|$)/, /^\/woolandwheels\/?$/, /^\/demopage02\/?$/,
+  /^\/products(\/|$)/, /^\/stickerstem\/?$/, /^\/api\/stickers/, /^\/woolandwheels\/?$/, /^\/demopage02\/?$/,
 ];
 
 // Geeft een Response (onderhoudspagina) of null (gewoon doorlaten).

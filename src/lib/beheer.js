@@ -7,6 +7,7 @@ import { verstuur, htmlMail, alinea } from "./mail.js";
 import { eur, leveringTekst, artikelTekst, lijnTekst, adres } from "./opslag.js";
 import { beheerAanbod } from "./beheer-aanbod.js";
 import { beheerGids } from "./beheer-gids.js";
+import { stickerRanking } from "./stickers.js";
 import { beheerTestmail } from "./beheer-testmail.js";
 import { beheerVersturen } from "./beheer-versturen.js";
 import { beheerMaandmail } from "./maandmail.js";
@@ -192,7 +193,7 @@ const MENU = [
   ["", [["home", "Overzicht", "/beheer", "home"]]],
   ["Verkoop", [["bestelling", "Bestellingen", "/beheer?soort=bestelling", "zak", "bestellingen"], ["inschrijving", "Inschrijvingen", "/beheer?soort=inschrijving", "ticket", "inschrijvingen"], ["scan", "Scan (tickets)", "/scan", "ticket"]]],
   ["Community", [["leden", "Leden", "/beheer/leden", "leden", "leden"], ["meldingen", "Meldingen", "/beheer/meldingen", "vlag", "meldingen"], ["log", "Log", "/beheer/log", "lijst"], ["mails", "Mails", "/beheer/mails", "mail"], ["maandmail", "Maandmail", "/beheer/maandmail", "mail"]]],
-  ["Aanbod", [["p", "Producten", "/beheer/producten", "shirt"], ["a", "Activiteiten", "/beheer/activiteiten", "kalender"], ["g", "Gids", "/beheer/gids", "pin", "gids"]]],
+  ["Aanbod", [["p", "Producten", "/beheer/producten", "shirt"], ["a", "Activiteiten", "/beheer/activiteiten", "kalender"], ["g", "Gids", "/beheer/gids", "pin", "gids"], ["stickers", "Stickerstem", "/beheer/stickers", "lijst"]]],
   ["Financiën", [["viva", "Viva → Penningmeester", "/beheer/viva", "euro"]]],
 ];
 const I = {
@@ -482,6 +483,7 @@ async function beheerRoute(request, env, url, w) {
   if (ab) return ab;
   const gd = await beheerGids(request, env, url, w.email);
   if (gd) return gd;
+  if (p === "/beheer/stickers") return stickersBeheer(env, w.email);
   const tm = await beheerTestmail(request, env, url, w.email);
   if (tm) return tm;
   const ml = await beheerMails(request, env, url, w.email);
@@ -494,4 +496,16 @@ async function beheerRoute(request, env, url, w) {
   const m = p.match(/^\/beheer\/r\/([A-Z]{2}-[A-Z0-9]{4,12}(?:-[A-Z0-9]{1,6})?)$/);
   if (m) return request.method === "POST" ? bewaar(request, m[1], env, w.email) : detail(m[1], env, w.email);
   return html("Niet gevonden.", 404);
+}
+
+// Stickerstem: ranking van de geheime swipepagina /stickerstem (top 10 wordt de stickerset).
+async function stickersBeheer(env, email) {
+  const { lijst, stemmers } = await stickerRanking(env);
+  return pagina("Stickerstem", `<!--aan:stickers-->
+  <p class="rij"><a class="knop klein" href="/stickerstem" target="_blank" rel="noopener">Stempagina openen ↗</a> <small>${stemmers} stemmer(s) · ${lijst.length} stickers · volgorde: meeste Ja, dan Misschien</small></p>
+  <table class="lijst"><thead><tr><th>#</th><th>Sticker</th><th>Ja</th><th>Misschien</th><th>Nee</th></tr></thead><tbody>
+  ${lijst.map((s, i) => `<tr${i < 10 ? ' style="background:#eef5ef"' : ""}><td>${i + 1}${i < 10 ? " ★" : ""}</td>
+    <td><img src="${esc(s.src)}" alt="" style="width:72px;height:72px;object-fit:contain;vertical-align:middle;background:#fff;border-radius:6px;margin-right:10px">${esc(s.naam || s.id)}</td>
+    <td><b>${s.ja}</b></td><td>${s.misschien}</td><td>${s.nee}</td></tr>`).join("")}
+  </tbody></table>`, email);
 }

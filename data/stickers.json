@@ -1,0 +1,17 @@
+[
+ {
+  "id": "test-1",
+  "naam": "PIETER TEST 1",
+  "src": "/assets/img/stickers/test-1.webp"
+ },
+ {
+  "id": "test-2",
+  "naam": "PIETER TEST 2",
+  "src": "/assets/img/stickers/test-2.webp"
+ },
+ {
+  "id": "test-3",
+  "naam": "PIETER TEST 3",
+  "src": "/assets/img/stickers/test-3.webp"
+ }
+]

@@ -29,6 +29,7 @@ import { forum } from "./forum.js";
 import { cb } from "./cb.js";
 import { melden } from "./melden.js";
 import { blogLikes } from "./blog-likes.js";
+import { stickers } from "./stickers.js";
 import { aanbod, laadCatalogus } from "./aanbod.js";
 import { gids } from "./gids.js";
 import { zoekertjes } from "./zoekertjes.js";
@@ -421,6 +422,8 @@ export default {
     if (md) return md;
     const bl = await blogLikes(request, env, url);
     if (bl) return bl;
+    const st = await stickers(request, env, url);
+    if (st) return st;
     const cbr = await cb(request, env, url);
     if (cbr) return cbr;
     const wt = await wolfTestApi(request, env, url);
