@@ -1,193 +1,55 @@
 [
  {
-  "id": "s001",
-  "naam": "Brandstof",
-  "src": "/assets/img/stickers/s001.webp",
-  "bron": "01-1-01"
- },
- {
-  "id": "s002",
-  "naam": "Brandstof",
-  "src": "/assets/img/stickers/s002.webp",
-  "bron": "01-1-02"
- },
- {
-  "id": "s003",
-  "naam": "Brandstof",
-  "src": "/assets/img/stickers/s003.webp",
-  "bron": "01-1-03"
- },
- {
-  "id": "s004",
-  "naam": "Brandstof",
-  "src": "/assets/img/stickers/s004.webp",
-  "bron": "01-1-04-1"
- },
- {
-  "id": "s005",
-  "naam": "Brandstof",
-  "src": "/assets/img/stickers/s005.webp",
-  "bron": "01-1-04-2"
- },
- {
-  "id": "s006",
-  "naam": "Brandstof",
-  "src": "/assets/img/stickers/s006.webp",
-  "bron": "01-1-05"
- },
- {
-  "id": "s007",
-  "naam": "Brandstof",
-  "src": "/assets/img/stickers/s007.webp",
-  "bron": "01-1-06"
- },
- {
-  "id": "s008",
-  "naam": "Brandstof",
-  "src": "/assets/img/stickers/s008.webp",
-  "bron": "01-1-07"
- },
- {
-  "id": "s009",
-  "naam": "Brandstof",
-  "src": "/assets/img/stickers/s009.webp",
-  "bron": "01-1-08"
- },
- {
-  "id": "s010",
-  "naam": "Brandstof",
-  "src": "/assets/img/stickers/s010.webp",
-  "bron": "01-1-09"
- },
- {
-  "id": "s011",
-  "naam": "Brandstof",
-  "src": "/assets/img/stickers/s011.webp",
-  "bron": "01-1-10"
- },
- {
-  "id": "s012",
-  "naam": "Brandstof",
-  "src": "/assets/img/stickers/s012.webp",
-  "bron": "01-1-11"
- },
- {
-  "id": "s013",
-  "naam": "Brandstof",
-  "src": "/assets/img/stickers/s013.webp",
-  "bron": "01-1-12"
- },
- {
-  "id": "s014",
-  "naam": "Brandstof",
-  "src": "/assets/img/stickers/s014.webp",
-  "bron": "01-1-13"
- },
- {
-  "id": "s015",
-  "naam": "Brandstof",
-  "src": "/assets/img/stickers/s015.webp",
-  "bron": "01-1-14"
- },
- {
-  "id": "s016",
-  "naam": "Brandstof",
-  "src": "/assets/img/stickers/s016.webp",
-  "bron": "01-1-15-1"
- },
- {
-  "id": "s017",
-  "naam": "Brandstof",
-  "src": "/assets/img/stickers/s017.webp",
-  "bron": "01-1-15-2"
- },
- {
-  "id": "s018",
-  "naam": "Brandstof",
-  "src": "/assets/img/stickers/s018.webp",
-  "bron": "01-1-16"
- },
- {
-  "id": "s019",
-  "naam": "Brandstof",
-  "src": "/assets/img/stickers/s019.webp",
-  "bron": "01-1-17"
- },
- {
-  "id": "s020",
-  "naam": "Brandstof",
-  "src": "/assets/img/stickers/s020.webp",
-  "bron": "01-1-18-1"
- },
- {
-  "id": "s021",
-  "naam": "Brandstof",
-  "src": "/assets/img/stickers/s021.webp",
-  "bron": "01-1-18-2-1"
- },
- {
-  "id": "s022",
-  "naam": "Brandstof",
-  "src": "/assets/img/stickers/s022.webp",
-  "bron": "01-1-18-2-2"
- },
- {
-  "id": "s023",
-  "naam": "Brandstof",
-  "src": "/assets/img/stickers/s023.webp",
-  "bron": "01-1-19"
- },
- {
   "id": "s024",
-  "naam": "Brandstof",
+  "naam": "Brandstof (origineel model)",
   "src": "/assets/img/stickers/s024.webp",
   "bron": "01-2-04"
  },
  {
   "id": "s025",
-  "naam": "Brandstof",
+  "naam": "Brandstof (origineel model)",
   "src": "/assets/img/stickers/s025.webp",
   "bron": "01-2-05"
  },
  {
   "id": "s026",
-  "naam": "Brandstof",
+  "naam": "Brandstof (origineel model)",
   "src": "/assets/img/stickers/s026.webp",
   "bron": "01-2-06"
  },
  {
   "id": "s027",
-  "naam": "Brandstof",
+  "naam": "Brandstof (origineel model)",
   "src": "/assets/img/stickers/s027.webp",
   "bron": "01-2-07"
  },
  {
   "id": "s028",
-  "naam": "Brandstof",
+  "naam": "Brandstof (origineel model)",
   "src": "/assets/img/stickers/s028.webp",
   "bron": "01-2-08"
  },
  {
   "id": "s029",
-  "naam": "Brandstof",
+  "naam": "Brandstof (origineel model)",
   "src": "/assets/img/stickers/s029.webp",
   "bron": "01-2-09"
  },
  {
   "id": "s030",
-  "naam": "Brandstof",
+  "naam": "Brandstof (origineel model)",
   "src": "/assets/img/stickers/s030.webp",
   "bron": "01-2-13"
  },
  {
   "id": "s031",
-  "naam": "Brandstof",
+  "naam": "Brandstof (origineel model)",
   "src": "/assets/img/stickers/s031.webp",
   "bron": "01-2-14"
  },
  {
   "id": "s032",
-  "naam": "Brandstof",
+  "naam": "Brandstof (origineel model)",
   "src": "/assets/img/stickers/s032.webp",
   "bron": "01-2-15"
  },
