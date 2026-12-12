@@ -357,6 +357,24 @@ a.kal-kaart:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.1
 .kal-info{margin:4px 0 0;font-size:var(--fs-ui);line-height:1.5;color:var(--muted)}
 .kal-meer{margin-top:auto;padding-top:10px;font-weight:700;font-size:var(--fs-ui);color:var(--green)}
 a.kal-kaart:hover .kal-meer{text-decoration:underline}
+/* kalender compact (12 dec 2026): één regel per activiteit */
+.kal-lijst{gap:22px}
+.kal-blok .kal-grid{display:flex;flex-direction:column;gap:0;background:var(--white);border-radius:var(--r);overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.kal-rij{display:grid;grid-template-columns:48px minmax(0,1fr) auto;column-gap:16px;align-items:center;padding:10px 18px;border-top:1px solid #ece6d6}
+.kal-rij:first-child{border-top:0}
+.kal-rij.klap{cursor:pointer}.kal-rij.klap:hover,.kal-rij.open{background:#faf7ef}.kal-rij.klap:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+.kal-dag2{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;gap:2px;padding:6px 0;border-radius:8px;background:var(--ink);color:#fff;text-transform:uppercase;font-weight:700;font-size:10px;letter-spacing:.06em}
+.kal-rij.ons .kal-dag2{background:var(--green)}
+.kal-dag2 b{font-family:var(--head);font-weight:900;font-size:22px;letter-spacing:0}
+.kal-dag2 .kal-wd{opacity:.7;font-size:10px}
+.kal-mid{min-width:0}
+.kal-rij .kal-titel{font-size:19px;line-height:1.1}
+.kal-rij.ons .kal-titel{color:var(--green)}
+.kal-sub{font-size:var(--fs-sm);color:var(--muted);line-height:1.4;margin-top:2px}.kal-sub b{color:var(--ink);font-weight:700}
+.kal-rij .kal-info{margin:6px 0 2px;font-size:var(--fs-sm)}
+.kal-rij .kal-meer{margin:0;padding:6px 0 6px 8px;white-space:nowrap;font-size:var(--fs-sm);text-decoration:none}
+.kal-rij .kal-meer:hover{text-decoration:underline}
+@media(max-width:600px){.kal-rij{grid-template-columns:44px minmax(0,1fr);padding:10px 14px;column-gap:12px}.kal-dag2{grid-row:span 2}.kal-rij .kal-meer{grid-column:2;justify-self:start;padding:2px 0 0}}
 @media(max-width:600px){.kal-datum{flex-basis:68px}.kal-datum b{font-size:var(--fs-h2)}.kal-body{padding:14px}.kal-titel{font-size:var(--fs-h3)}}
 .kal-indienen{background:var(--sand-2)}
 .kal-indienen form{margin-top:16px}

@@ -493,14 +493,18 @@ function d(s){{var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}}
 function teken(){{var vandaag=new Date();vandaag.setHours(0,0,0,0);lijst.textContent="";var maand="",n=0;
   alle.filter(function(a){{return d(a.einde||a.datum)>=vandaag&&(filter==="alles"||(filter==="ons"?a.ons:(a.soort||"club").split(",").indexOf(filter)>-1))&&(!maandF||a.datum.slice(0,7)<=maandF&&(a.einde||a.datum).slice(0,7)>=maandF)}}).sort(function(a,b){{return a.datum<b.datum?-1:1}}).forEach(function(a){{
     var dt=d(a.datum),m=MAANDEN[dt.getMonth()]+" "+dt.getFullYear();if(m!==maand){{maand=m;var blok=el("div","kal-blok");blok.append(el("h3","kal-maand",m));grid=el("div","kal-grid");blok.append(grid);lijst.append(blok)}}
-    var r=el(a.link?"a":"div","kal-kaart"+(a.ons?" ons":""));if(a.link){{r.href=a.link;if(!a.ons)r.rel="noopener"}}
-    var dag=el("div","kal-datum");dag.append(el("span","kal-wd",DAGEN[dt.getDay()]),el("b",null,dt.getDate()),el("span",null,KORT[dt.getMonth()]));
-    var b=el("div","kal-body");var og=el("div","kal-org","Organisator: ");og.append(el("b","",a.org||a.club));b.append(og,el("h4","kal-titel",a.titel));
-    var meta=el("ul","kal-meta");var li=el("li");li.innerHTML=PIN;li.append(a.plaats);meta.append(li);
-    if(a.einde&&a.einde!==a.datum){{var e=d(a.einde),li2=el("li");li2.innerHTML=KAL;li2.append(dt.getDate()+" "+KORT[dt.getMonth()]+" – "+e.getDate()+" "+KORT[e.getMonth()]);meta.append(li2)}}
-    b.append(meta);if(a.info)b.append(el("p","kal-info",a.info));
-    if(a.link)b.append(el("span","kal-meer",a.ons?"Info en inschrijven →":"Meer info bij "+a.club+" ↗"));
-    r.append(dag,b);grid.append(r);n++}});
+    var r=el("div","kal-rij"+(a.ons?" ons":""));
+    var dag=el("div","kal-dag2");dag.append(el("span","kal-wd",DAGEN[dt.getDay()]),el("b",null,dt.getDate()),el("span",null,KORT[dt.getMonth()]));
+    var mid=el("div","kal-mid");mid.append(el("h4","kal-titel",a.titel));
+    var sub=el("div","kal-sub");sub.append(el("b","",a.org||a.club));sub.append(" · "+a.plaats);
+    if(a.einde&&a.einde!==a.datum){{var e=d(a.einde);sub.append(" · "+dt.getDate()+" "+KORT[dt.getMonth()]+" – "+e.getDate()+" "+KORT[e.getMonth()])}}
+    mid.append(sub);
+    if(a.info){{var inf=el("p","kal-info",a.info);inf.hidden=true;mid.append(inf);r.classList.add("klap");r.tabIndex=0;r.setAttribute("aria-expanded","false");
+      var klap=function(ev){{if(ev.target.closest("a"))return;if(ev.type==="keydown"&&ev.key!=="Enter"&&ev.key!==" ")return;if(ev.type==="keydown")ev.preventDefault();inf.hidden=!inf.hidden;r.classList.toggle("open",!inf.hidden);r.setAttribute("aria-expanded",String(!inf.hidden))}};
+      r.addEventListener("click",klap);r.addEventListener("keydown",klap)}}
+    r.append(dag,mid);
+    if(a.link){{var ln=el("a","kal-meer",a.ons?"Inschrijven →":"Meer info ↗");ln.href=a.link;if(!a.ons){{ln.rel="noopener";ln.target="_blank"}}r.append(ln)}}
+    grid.append(r);n++}});
   if(!n)lijst.append(el("p","note","Geen activiteiten gevonden."));document.getElementById("kf-n").textContent=n+(n===1?" activiteit":" activiteiten")}}
 function maanden(){{var sel=document.getElementById("kf-maand"),v=sel.value,vd=new Date(),nu=vd.getFullYear()+"-"+String(vd.getMonth()+1).padStart(2,"0"),m={{}};
   alle.forEach(function(a){{var k=a.datum.slice(0,7),e=(a.einde||a.datum).slice(0,7);while(k<=e){{if(k>=nu)m[k]=1;var y=+k.slice(0,4),mm=+k.slice(5)+1;if(mm>12){{mm=1;y++}}k=y+"-"+String(mm).padStart(2,"0")}}}});
