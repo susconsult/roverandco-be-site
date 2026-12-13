@@ -484,5 +484,17 @@
   "naam": "Spare parts and good intentions",
   "src": "/assets/img/stickers/n028.webp",
   "bron": "nieuw-spare-parts"
+ },
+ {
+  "id": "n029",
+  "naam": "Form follows mud (Bauhaus)",
+  "src": "/assets/img/stickers/n029.webp",
+  "bron": "nieuw-bauhaus-v4"
+ },
+ {
+  "id": "n030",
+  "naam": "The ultimate family car (kindertekening)",
+  "src": "/assets/img/stickers/n030.webp",
+  "bron": "nieuw-kinderkrabbel-v4"
  }
 ]
