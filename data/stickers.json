@@ -6,12 +6,6 @@
   "bron": "01-2-04"
  },
  {
-  "id": "s025",
-  "naam": "Brandstof (origineel model)",
-  "src": "/assets/img/stickers/s025.webp",
-  "bron": "01-2-05"
- },
- {
   "id": "s026",
   "naam": "Brandstof (origineel model)",
   "src": "/assets/img/stickers/s026.webp",
@@ -78,12 +72,6 @@
   "bron": "02-1-04"
  },
  {
-  "id": "s037",
-  "naam": "Bumperstickers",
-  "src": "/assets/img/stickers/s037.webp",
-  "bron": "02-1-05"
- },
- {
   "id": "s038",
   "naam": "Bumperstickers",
   "src": "/assets/img/stickers/s038.webp",
@@ -94,12 +82,6 @@
   "naam": "Bumperstickers",
   "src": "/assets/img/stickers/s039.webp",
   "bron": "02-2-02"
- },
- {
-  "id": "s040",
-  "naam": "Bumperstickers",
-  "src": "/assets/img/stickers/s040.webp",
-  "bron": "02-2-06"
  },
  {
   "id": "s041",
@@ -114,28 +96,10 @@
   "bron": "03-1-02"
  },
  {
-  "id": "s043",
-  "naam": "Girls & Defenders",
-  "src": "/assets/img/stickers/s043.webp",
-  "bron": "03-1-03"
- },
- {
-  "id": "s044",
-  "naam": "Girls & Defenders",
-  "src": "/assets/img/stickers/s044.webp",
-  "bron": "03-1-04"
- },
- {
   "id": "s045",
   "naam": "Girls & Defenders",
   "src": "/assets/img/stickers/s045.webp",
   "bron": "03-1-05"
- },
- {
-  "id": "s046",
-  "naam": "Girls & Defenders",
-  "src": "/assets/img/stickers/s046.webp",
-  "bron": "03-2-01"
  },
  {
   "id": "s048",
@@ -180,12 +144,6 @@
   "bron": "04-1-04"
  },
  {
-  "id": "s056",
-  "naam": "Propaganda",
-  "src": "/assets/img/stickers/s056.webp",
-  "bron": "04-2-02"
- },
- {
   "id": "s057",
   "naam": "Propaganda",
   "src": "/assets/img/stickers/s057.webp",
@@ -222,28 +180,10 @@
   "bron": "05-1-04"
  },
  {
-  "id": "s067",
-  "naam": "India truck art",
-  "src": "/assets/img/stickers/s067.webp",
-  "bron": "06-1-01"
- },
- {
-  "id": "s068",
-  "naam": "India truck art",
-  "src": "/assets/img/stickers/s068.webp",
-  "bron": "06-1-02"
- },
- {
   "id": "s070",
   "naam": "India truck art",
   "src": "/assets/img/stickers/s070.webp",
   "bron": "06-1-04"
- },
- {
-  "id": "s071",
-  "naam": "India truck art",
-  "src": "/assets/img/stickers/s071.webp",
-  "bron": "06-2-01"
  },
  {
   "id": "s072",
@@ -274,18 +214,6 @@
   "naam": "Retro jaren 70",
   "src": "/assets/img/stickers/s076.webp",
   "bron": "07-1-02"
- },
- {
-  "id": "s077",
-  "naam": "Retro jaren 70",
-  "src": "/assets/img/stickers/s077.webp",
-  "bron": "07-1-03"
- },
- {
-  "id": "s078",
-  "naam": "Retro jaren 70",
-  "src": "/assets/img/stickers/s078.webp",
-  "bron": "07-1-04"
  },
  {
   "id": "s079",
@@ -354,24 +282,6 @@
   "bron": "08-2-03"
  },
  {
-  "id": "s091",
-  "naam": "Waarschuwingsborden",
-  "src": "/assets/img/stickers/s091.webp",
-  "bron": "09-1-01"
- },
- {
-  "id": "s092",
-  "naam": "Waarschuwingsborden",
-  "src": "/assets/img/stickers/s092.webp",
-  "bron": "09-1-02"
- },
- {
-  "id": "s093",
-  "naam": "Waarschuwingsborden",
-  "src": "/assets/img/stickers/s093.webp",
-  "bron": "09-1-03"
- },
- {
   "id": "s094",
   "naam": "Waarschuwingsborden",
   "src": "/assets/img/stickers/s094.webp",
@@ -388,48 +298,6 @@
   "naam": "Waarschuwingsborden",
   "src": "/assets/img/stickers/s097.webp",
   "bron": "09-2-01-3"
- },
- {
-  "id": "s099",
-  "naam": "Día de los Muertos",
-  "src": "/assets/img/stickers/s099.webp",
-  "bron": "10-1-01"
- },
- {
-  "id": "s100",
-  "naam": "Día de los Muertos",
-  "src": "/assets/img/stickers/s100.webp",
-  "bron": "10-1-02"
- },
- {
-  "id": "s101",
-  "naam": "Día de los Muertos",
-  "src": "/assets/img/stickers/s101.webp",
-  "bron": "10-1-03"
- },
- {
-  "id": "s102",
-  "naam": "Día de los Muertos",
-  "src": "/assets/img/stickers/s102.webp",
-  "bron": "10-1-04"
- },
- {
-  "id": "s103",
-  "naam": "Día de los Muertos",
-  "src": "/assets/img/stickers/s103.webp",
-  "bron": "10-2-01"
- },
- {
-  "id": "s105",
-  "naam": "Día de los Muertos",
-  "src": "/assets/img/stickers/s105.webp",
-  "bron": "10-2-03"
- },
- {
-  "id": "s106",
-  "naam": "Día de los Muertos",
-  "src": "/assets/img/stickers/s106.webp",
-  "bron": "10-2-04"
  },
  {
   "id": "v11a",
@@ -474,12 +342,6 @@
   "bron": "12-1-07"
  },
  {
-  "id": "s166",
-  "naam": "Expeditie",
-  "src": "/assets/img/stickers/s166.webp",
-  "bron": "12-1-12"
- },
- {
   "id": "s168",
   "naam": "Expeditie",
   "src": "/assets/img/stickers/s168.webp",
@@ -496,12 +358,6 @@
   "naam": "Mud is my love language (kawaii)",
   "src": "/assets/img/stickers/n002.webp",
   "bron": "nieuw-kawaii"
- },
- {
-  "id": "n003",
-  "naam": "Form follows mud (Bauhaus)",
-  "src": "/assets/img/stickers/n003.webp",
-  "bron": "nieuw-bauhaus"
  },
  {
   "id": "n004",
@@ -526,12 +382,6 @@
   "naam": "Slow roads only (linosnede)",
   "src": "/assets/img/stickers/n007.webp",
   "bron": "nieuw-linosnede"
- },
- {
-  "id": "n008",
-  "naam": "The kid inside still wants mud",
-  "src": "/assets/img/stickers/n008.webp",
-  "bron": "nieuw-kinderkrabbel"
  },
  {
   "id": "n010",
