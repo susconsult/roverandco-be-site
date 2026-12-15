@@ -33,7 +33,7 @@ Neem telkens het eerste onderwerp dat nog niet afgevinkt is, in de lijst van die
 - [x] Het koelsysteem van een klassieke Land Rover
 - [x] 200Tdi en 300Tdi: de verschillen
 - [x] De distributieriem van een Tdi
-- [ ] 12 of 24 volt: de elektriciteit van een ex-legerwagen
+- [x] 12 of 24 volt: de elektriciteit van een ex-legerwagen
 - [ ] De Td5: bekende zwakke punten
 - [ ] Parabolische of standaard bladveren
 - [ ] Een lier op je Land Rover: soorten en veilig gebruik

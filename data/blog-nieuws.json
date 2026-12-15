@@ -1,5 +1,12 @@
 [
  {
+  "slug": "24-volt-ex-legerwagen",
+  "titel": "12 of 24 volt: de elektriciteit van een ex-legerwagen",
+  "foto": "blog/24-volt-ex-legerwagen",
+  "rubriek": "Onderhoud",
+  "datum": "15 december 2026"
+ },
+ {
   "slug": "land-rover-lightweight",
   "titel": "De Land Rover Lightweight: een legerwagen voor onder de helikopter",
   "foto": "blog/land-rover-lightweight",
@@ -19,12 +26,5 @@
   "foto": "blog/land-rover-discovery",
   "rubriek": "Geschiedenis",
   "datum": "4 december 2026"
- },
- {
-  "slug": "200tdi-300tdi-verschillen",
-  "titel": "200Tdi en 300Tdi: de verschillen",
-  "foto": "blog/200tdi-300tdi-verschillen",
-  "rubriek": "Onderhoud",
-  "datum": "1 december 2026"
  }
 ]
