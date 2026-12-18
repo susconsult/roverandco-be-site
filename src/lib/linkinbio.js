@@ -26,36 +26,29 @@ const linkVan = (l) => {
 const isExtern = (h) => /^https?:/.test(h);
 
 const CSS = `<style>
-.lib{padding:28px 0 72px}
-.lib-wrap{width:min(640px,100% - 40px);margin-inline:auto}
-.lib-kop{display:flex;align-items:center;gap:14px;margin-bottom:22px}
-.lib-kop img{width:64px;height:64px;border-radius:50%;background:var(--green);padding:6px}
-.lib-kop h1{font-size:clamp(34px,7vw,48px);color:var(--green)}
-.lib-kop p{color:var(--muted);font-size:var(--fs-ui);margin-top:4px}
-.lib-lijst{list-style:none;display:grid;gap:12px}
-.lib-kaart{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;background:var(--white);border-radius:var(--r);padding:10px;text-decoration:none;box-shadow:0 2px 10px rgba(20,24,21,.06);transition:transform .15s,box-shadow .15s}
-.lib-kaart:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(20,24,21,.12)}
-.lib-foto{width:96px;height:96px;border-radius:10px;object-fit:cover;background:var(--green)}
-.lib-geen{width:96px;height:96px;border-radius:10px;background:var(--green);display:grid;place-items:center}
-.lib-geen img{width:62px;height:62px}
-.lib-kaart b{display:block;font-family:var(--head);font-weight:800;text-transform:uppercase;letter-spacing:.5px;font-size:21px;line-height:1.05;color:var(--ink)}
-.lib-kaart small{display:block;margin-top:6px;color:var(--muted);font-size:var(--fs-sm)}
-.lib-nieuw{display:inline-block;background:var(--green);color:var(--white);font-family:var(--head);font-weight:800;letter-spacing:1.5px;text-transform:uppercase;font-size:12px;padding:3px 9px;border-radius:999px;margin-bottom:6px}
-.lib-eerst{grid-template-columns:1fr;padding:0;overflow:hidden}
-.lib-eerst .lib-foto,.lib-eerst .lib-geen{width:100%;height:auto;aspect-ratio:16/9;border-radius:0}
-.lib-eerst .lib-geen img{width:110px;height:110px}
-.lib-eerst .lib-tekst{padding:4px 16px 16px}
-.lib-eerst b{font-size:clamp(26px,5vw,32px)}
-.lib-leeg{background:var(--white);border-radius:var(--r);padding:22px;color:var(--muted)}
+.lib{padding:16px 0 48px}
+.lib-wrap{width:min(560px,100% - 24px);margin-inline:auto}
+.lib-kop{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.lib-kop img{width:40px;height:40px;border-radius:50%;background:var(--green);padding:4px}
+.lib-kop h1{font-size:28px;color:var(--green)}
+.lib-lijst{list-style:none;display:grid;gap:6px}
+.lib-kaart{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center;background:var(--white);border-radius:10px;padding:6px;text-decoration:none}
+.lib-kaart:hover{background:#f6f3ea}
+.lib-foto,.lib-geen{width:56px;height:56px;border-radius:7px;object-fit:cover;background:var(--green)}
+.lib-geen{display:grid;place-items:center}.lib-geen img{width:38px;height:38px}
+.lib-kaart b{display:block;font-family:var(--head);font-weight:800;text-transform:uppercase;letter-spacing:.3px;font-size:17px;line-height:1.1;color:var(--ink)}
+.lib-kaart small{display:block;margin-top:2px;color:var(--muted);font-size:12px}
+.lib-nieuw{display:inline-block;background:var(--green);color:var(--white);font-family:var(--head);font-weight:800;letter-spacing:1px;text-transform:uppercase;font-size:11px;padding:1px 7px;border-radius:999px;margin-right:6px;vertical-align:1px}
+.lib-leeg{background:var(--white);border-radius:10px;padding:14px;color:var(--muted)}
 </style>`;
 
 function kaart(l, n) {
   const href = linkVan(l.url);
   const foto = l.foto ? eigenFoto(l.foto) : "";
-  const beeld = foto ? `<img class="lib-foto" src="${esc(foto)}" alt="" loading="${n < 3 ? "eager" : "lazy"}">`
+  const beeld = foto ? `<img class="lib-foto" src="${esc(foto)}" alt="" loading="${n < 8 ? "eager" : "lazy"}">`
     : `<span class="lib-geen"><img src="/assets/img/logo-licht.webp" alt=""></span>`;
   const doel = isExtern(href) ? ' target="_blank" rel="noopener"' : "";
-  return `<li><a class="lib-kaart${n === 0 ? " lib-eerst" : ""}" href="${esc(href)}"${doel}>${beeld}<span class="lib-tekst">${n === 0 ? '<span class="lib-nieuw">Nieuw</span>' : ""}<b>${esc(l.titel)}</b><small>${esc(datum(l.datum, true))}</small></span></a></li>`;
+  return `<li><a class="lib-kaart" href="${esc(href)}"${doel}>${beeld}<span class="lib-tekst"><b>${esc(l.titel)}</b><small>${n === 0 ? '<span class="lib-nieuw">Nieuw</span>' : ""}${esc(datum(l.datum, true))}</small></span></a></li>`;
 }
 
 export async function linkinbioPagina(env, request) {
@@ -65,7 +58,7 @@ export async function linkinbioPagina(env, request) {
     : links.length ? `<ol class="lib-lijst">${links.map(kaart).join("")}</ol>`
     : '<p class="lib-leeg">Hier verschijnen de links uit onze posts. Kijk intussen op de <a href="/blog">blog</a>.</p>';
   const inhoud = `${CSS}<section class="lib"><div class="lib-wrap">
-    <div class="lib-kop"><img src="/assets/img/logo-licht.webp" alt="Rover &amp; Co"><div><h1>Link in bio</h1><p>De links uit onze posts. De nieuwste staat bovenaan.</p></div></div>
+    <div class="lib-kop"><img src="/assets/img/logo-licht.webp" alt="Rover &amp; Co"><h1>Link in bio</h1></div>
     ${lijst}
   </div></section>`;
   return pagina(env, request, { titel: "Link in bio", pad: "/linkinbio", desc: "De links uit de posts van Rover & Co op Instagram en Facebook.", inhoud, noindex: true });
