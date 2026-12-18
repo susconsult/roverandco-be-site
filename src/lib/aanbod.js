@@ -5,6 +5,7 @@
 //   / (eerstvolgende, activiteiten, shop), /kalender (Rover & Co-activiteiten), /afrekenen (ophalen op activiteit), /sitemap.xml
 // Ook de prijscontrole bij afrekenen en inschrijven (laadCatalogus) leest uit de database.
 import { gidsAdressen } from "./gids.js";
+import { linkinbioPagina } from "./linkinbio.js";
 import { esc as e, pagina, kruimel, willekeurigeBanner } from "./sjabloon.js";
 import { nieuwsteBerichten, nieuwLijst } from "./forum-nieuw.js";
 import kalenderAnderen from "../../data/kalender.json";
@@ -454,6 +455,7 @@ export async function aanbod(request, env, url) {
   if (p === "/sitemap.xml") return sitemap(env, request);
   if (p === "/shop") return shopPagina(env, request);
   if (p === "/landys") return landysPagina(env, request);
+  if (p === "/linkinbio") return linkinbioPagina(env, request);
   if ((m = p.match(/^\/shop\/([a-z0-9-]{1,80})$/))) return productPagina(env, request, m[1]);
   if (p === "/activiteiten") return activiteitenPagina(env, request);
   if ((m = p.match(/^\/activiteiten\/([a-z0-9-]{1,80})\/inschrijven$/))) return Response.redirect(new URL(`/activiteiten/${m[1]}#inschrijven`, url), 301);
