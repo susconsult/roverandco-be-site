@@ -1,5 +1,12 @@
 [
  {
+  "slug": "forward-control-land-rover",
+  "titel": "De Forward Control: de vrachtwagen van Land Rover",
+  "foto": "blog/forward-control-land-rover",
+  "rubriek": "Geschiedenis",
+  "datum": "18 december 2026"
+ },
+ {
   "slug": "24-volt-ex-legerwagen",
   "titel": "12 of 24 volt: de elektriciteit van een ex-legerwagen",
   "foto": "blog/24-volt-ex-legerwagen",
@@ -19,12 +26,5 @@
   "foto": "blog/distributieriem-tdi",
   "rubriek": "Onderhoud",
   "datum": "8 december 2026"
- },
- {
-  "slug": "land-rover-discovery",
-  "titel": "De Land Rover Discovery: van 1989 tot vandaag",
-  "foto": "blog/land-rover-discovery",
-  "rubriek": "Geschiedenis",
-  "datum": "4 december 2026"
  }
 ]

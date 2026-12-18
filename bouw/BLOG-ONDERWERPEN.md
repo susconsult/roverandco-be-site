@@ -47,7 +47,7 @@ Neem telkens het eerste onderwerp dat nog niet afgevinkt is, in de lijst van die
 - [x] De Camel Trophy en de Land Rover (overgeslagen: dubbel met camel-trophy)
 - [x] De Land Rover Discovery: van 1989 tot vandaag
 - [x] De Land Rover Lightweight: een legerwagen voor onder de helikopter
-- [ ] De Forward Control: de vrachtwagen van Land Rover
+- [x] De Forward Control: de vrachtwagen van Land Rover
 - [ ] Overlanding: wat is het en hoe begin je
 - [ ] Daktenten: soorten en waar je op let
 - [ ] De Defender in andere legers: de Wolf in Nederland en Groot-Brittannië
